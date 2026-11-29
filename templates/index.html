@@ -716,7 +716,7 @@
                 <h2>તમારી Mail ID, Name &amp; Drive Folder Setup</h2>
             </div>
         </div>
-        <p class="desc">તમારી Mail ID નાખતાં જ તે Mail ID ની saved setup details આપમેળે લોડ થશે—વારંવાર લખવી નહીં પડે, અને બીજાનો data દેખાશે નહીં.</p>
+        <p class="desc">તમારી Mail ID નાખતાં જ તે Mail ID ની saved setup details અને જૂની PDFs આપમેળે લોડ થશે—વારંવાર લખવી નહીં પડે, અને બીજાનો data દેખાશે નહીં.</p>
 
         <label>તમારી Mail ID:</label>
         <div class="grid-2">
@@ -996,6 +996,7 @@
 <script>
 const STORAGE_LAST_EMAIL_KEY = "rushabh_ai_tool_last_email";
 const STORAGE_PROFILES_KEY = "rushabh_ai_tool_profiles";
+const STORAGE_PDFS_PREFIX = "rushabh_ai_tool_pdfs_";
 
 let selectedPayloadDataUrl = null;
 let selectedPayloadType = "image";
@@ -1004,6 +1005,7 @@ let currentFilter = "all";
 let pendingConfirmAction = null;
 let autoPopupTimer = null;
 let uploadingFilename = "";
+let uploadSoundAudio = null;
 
 const dropBox = document.getElementById("dropBox");
 const imgPreview = document.getElementById("imgPreview");
@@ -1021,22 +1023,85 @@ document.getElementById("btnPickFile").addEventListener("click", () => pcFileInp
 pcFileInput.addEventListener("change", handlePcFileSelected);
 document.getElementById("btnConvertPdf").addEventListener("click", convertToPdf);
 
-async function playBigVolumeUploadSound() {
-    try {
-        const audioEl = new Audio("/sound-mp3");
-        audioEl.volume = 1.0;
-        await audioEl.play();
-        return;
-    } catch (_) {
-        // Fallback to Web Audio chime
-    }
+function getPdfStorageKey(email) {
+    return `${STORAGE_PDFS_PREFIX}${String(email || "").trim().toLowerCase()}`;
+}
 
+function readStoredPdfsForEmail(email) {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    if (!cleanEmail) return [];
+    try {
+        const raw = JSON.parse(localStorage.getItem(getPdfStorageKey(cleanEmail)) || "[]");
+        return Array.isArray(raw) ? raw : [];
+    } catch (_) {
+        return [];
+    }
+}
+
+function writeStoredPdfsForEmail(email, list) {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    if (!cleanEmail) return;
+    try {
+        localStorage.setItem(getPdfStorageKey(cleanEmail), JSON.stringify(Array.isArray(list) ? list : []));
+    } catch (_) {
+        // Ignore storage quota errors
+    }
+}
+
+function mergePdfLists(serverList, localList) {
+    const map = new Map();
+    (localList || []).forEach((item) => {
+        if (!item || !item.name) return;
+        map.set(item.name.toLowerCase(), { ...item });
+    });
+    (serverList || []).forEach((item) => {
+        if (!item || !item.name) return;
+        const key = item.name.toLowerCase();
+        const prev = map.get(key) || {};
+        map.set(key, {
+            ...prev,
+            ...item,
+            uploaded: !!(item.uploaded || prev.uploaded),
+            uploaded_folder_name: item.uploaded_folder_name || prev.uploaded_folder_name || ""
+        });
+    });
+    return Array.from(map.values());
+}
+
+function stopUploadSound() {
+    try {
+        if (uploadSoundAudio) {
+            uploadSoundAudio.pause();
+            uploadSoundAudio.currentTime = 0;
+        }
+    } catch (_) {
+        // Ignore
+    }
+}
+
+function playBigVolumeUploadSound() {
+    stopUploadSound();
+    try {
+        uploadSoundAudio = new Audio("/sound-mp3");
+        uploadSoundAudio.volume = 1.0;
+        const playPromise = uploadSoundAudio.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(() => {
+                playFallbackChime();
+            });
+        }
+    } catch (_) {
+        playFallbackChime();
+    }
+}
+
+function playFallbackChime() {
     try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
         if (ctx.state === "suspended") {
-            await ctx.resume();
+            ctx.resume();
         }
         const masterGain = ctx.createGain();
         masterGain.gain.setValueAtTime(1.0, ctx.currentTime);
@@ -1083,11 +1148,12 @@ function showUploadTickPopup(pdfName, folderLabel) {
     document.getElementById("modalActions").innerHTML = "";
     appModal.classList.add("open");
 
+    // Trigger sound immediately when popup opens
     playBigVolumeUploadSound();
 
     autoPopupTimer = setTimeout(() => {
         closeModal();
-    }, 2500);
+    }, 3200);
 }
 
 function showDuplicateErrorPopup(duplicateLabel) {
@@ -1136,6 +1202,7 @@ function showErrorPopup(messageText) {
 function closeModal() {
     clearTimeout(autoPopupTimer);
     pendingConfirmAction = null;
+    stopUploadSound();
     appModal.classList.remove("open");
 }
 
@@ -1256,6 +1323,9 @@ function onEmailInput() {
         if (localMap[em]) {
             applyProfileFields(localMap[em]);
         }
+        myPdfFiles = readStoredPdfsForEmail(em);
+        renderFilteredPdfs();
+        refreshPreviewBar();
     }
     clearTimeout(emailDebounce);
     emailDebounce = setTimeout(() => {
@@ -1286,6 +1356,8 @@ async function loadStudentSession(showFeedback) {
     if (localMap[email]) {
         applyProfileFields(localMap[email]);
     }
+    myPdfFiles = readStoredPdfsForEmail(email);
+    renderFilteredPdfs();
 
     try {
         const res = await fetch("/student-session", {
@@ -1452,7 +1524,6 @@ async function convertToPdf() {
         return;
     }
 
-    // Check against active list (removed files are already gone from myPdfFiles)
     await loadMyPdfs();
     const duplicateItem = findExistingDuplicateInList(owner_email, student_name, folder_name, practical_num);
     if (duplicateItem) {
@@ -1487,8 +1558,25 @@ async function convertToPdf() {
         return;
     }
 
+    const base = (student_name || folder_name || owner_email.split("@")[0]).trim();
+    const createdName = data.filename || `${base} PRACTICAL - ${practical_num}.pdf`;
+    const nowLabel = new Date().toLocaleString();
+    const merged = mergePdfLists(
+        [{
+            name: createdName,
+            size_kb: data.size_kb || "—",
+            modified: data.modified || nowLabel,
+            uploaded: false,
+            uploaded_folder_name: ""
+        }],
+        myPdfFiles
+    );
+    myPdfFiles = merged;
+    writeStoredPdfsForEmail(owner_email, myPdfFiles);
+    renderFilteredPdfs();
+
     clearCurrentSelection(true);
-    st.innerHTML = `<div class="msg-ok">${escapeHtml(data.filename)} (White Background) બની ગઈ! હવે નવો Screenshot / File ઉમેરી શકો છો.</div>`;
+    st.innerHTML = `<div class="msg-ok">${escapeHtml(createdName)} (White Background) બની ગઈ! હવે નવો Screenshot / File ઉમેરી શકો છો.</div>`;
     await loadMyPdfs();
 }
 
@@ -1550,7 +1638,7 @@ function renderFilteredPdfs() {
                     <div class="pdf-name">${escapeHtml(f.name)}</div>
                     <div class="pdf-meta">
                         ${statusBadge}
-                        <span>${f.size_kb} KB • ${f.modified}</span>
+                        <span>${escapeHtml(f.size_kb || "—")} KB • ${escapeHtml(f.modified || "")}</span>
                     </div>
                     <div class="pdf-meta" id="msg-${escapeAttr(f.name)}">${isBusy ? '<span style="color:#047857;font-weight:700;">Processing upload to Google Drive...</span>' : ''}</div>
                 </div>
@@ -1569,26 +1657,42 @@ async function loadMyPdfs() {
         renderFilteredPdfs();
         return;
     }
-    const res = await fetch(`/my-pdfs?email=${encodeURIComponent(owner_email)}`);
-    const data = await res.json();
-    myPdfFiles = data.files || [];
+
+    const stored = readStoredPdfsForEmail(owner_email);
+    myPdfFiles = mergePdfLists(stored, myPdfFiles);
     renderFilteredPdfs();
+
+    try {
+        const res = await fetch(`/my-pdfs?email=${encodeURIComponent(owner_email)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const serverFiles = Array.isArray(data.files) ? data.files : [];
+        // Keep stored items even if server restarted or has no active file handle
+        myPdfFiles = mergePdfLists(serverFiles, stored);
+        writeStoredPdfsForEmail(owner_email, myPdfFiles);
+        renderFilteredPdfs();
+    } catch (_) {
+        // Keep local stored list
+    }
 }
 
 function askRemovePdf(filename) {
     showConfirmRemovePopup(filename, async () => {
         const owner_email = document.getElementById("stuEmail").value.trim().toLowerCase();
-        const res = await fetch("/delete-pdf", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ owner_email, filename })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-            showErrorPopup(data.error || "Remove failed");
-            return;
+        try {
+            await fetch("/delete-pdf", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ owner_email, filename })
+            });
+        } catch (_) {
+            // Still remove locally
         }
-        await loadMyPdfs();
+        myPdfFiles = (myPdfFiles || []).filter(
+            (item) => String(item.name || "").toLowerCase() !== String(filename || "").toLowerCase()
+        );
+        writeStoredPdfsForEmail(owner_email, myPdfFiles);
+        renderFilteredPdfs();
     });
 }
 
@@ -1624,8 +1728,16 @@ async function uploadPdfToDrive(filename) {
             return;
         }
 
+        const folderLabel = data.folderName || document.getElementById("stuFolderName").value.trim();
+        myPdfFiles = (myPdfFiles || []).map((item) =>
+            String(item.name || "").toLowerCase() === String(filename || "").toLowerCase()
+                ? { ...item, uploaded: true, uploaded_folder_name: folderLabel }
+                : item
+        );
+        writeStoredPdfsForEmail(owner_email, myPdfFiles);
+
         await loadMyPdfs();
-        showUploadTickPopup(filename, data.folderName || document.getElementById("stuFolderName").value.trim());
+        showUploadTickPopup(filename, folderLabel);
     } catch (err) {
         uploadingFilename = "";
         await loadMyPdfs();
