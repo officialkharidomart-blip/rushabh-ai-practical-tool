@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rushabh's Python AI Tool — Practical PDF & Drive Hub</title>
+    <title>Rushabh's Python AI Tool — Practical PDF &amp; Drive Hub</title>
     <style>
         :root {
             --canvas-bg: #f6f4ef;
@@ -445,6 +445,7 @@
             padding: 26px;
             text-align: center;
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+            animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .tick-circle {
@@ -454,6 +455,21 @@
             border-radius: 999px;
             background: var(--emerald-bg);
             border: 2px solid #34d399;
+            display: grid;
+            place-items: center;
+            animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .error-circle {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 14px;
+            border-radius: 999px;
+            background: var(--rose-bg);
+            border: 2px solid #fda4af;
+            color: var(--rose);
+            font-size: 32px;
+            font-weight: 900;
             display: grid;
             place-items: center;
             animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -781,7 +797,7 @@
 
 </div>
 
-<!-- Timed Tick Pop-up Modal -->
+<!-- Timed Tick / Error Pop-up Modal -->
 <div class="modal-backdrop" id="appModal">
     <div class="modal-box">
         <div id="modalVisual"></div>
@@ -1074,6 +1090,20 @@ function showUploadTickPopup(pdfName, folderLabel) {
     }, 2500);
 }
 
+function showDuplicateErrorPopup(duplicateLabel) {
+    clearTimeout(autoPopupTimer);
+    pendingConfirmAction = null;
+
+    document.getElementById("modalVisual").innerHTML = `<div class="error-circle">!</div>`;
+    document.getElementById("modalTitle").textContent = "File Already Exists!";
+    document.getElementById("modalText").innerHTML =
+        `આ નામ અથવા નંબર (<b>${escapeHtml(duplicateLabel)}</b>) વાળી ફાઈલ નીચેની લિસ્ટમાં પહેલેથી બની ગઈ છે!<br>` +
+        `<span style="font-size:12.5px;color:#be123c;">નવી બનાવવા માટે <b>Practical Number</b> બદલો અથવા નીચેથી જૂની ફાઈલ <b>Remove</b> કરો.</span>`;
+    document.getElementById("modalActions").innerHTML =
+        `<button type="button" class="btn-royal" onclick="closeModal()">OK</button>`;
+    appModal.classList.add("open");
+}
+
 function showConfirmRemovePopup(pdfName, onConfirmed) {
     clearTimeout(autoPopupTimer);
     pendingConfirmAction = onConfirmed;
@@ -1095,8 +1125,8 @@ function showConfirmRemovePopup(pdfName, onConfirmed) {
 function showErrorPopup(messageText) {
     clearTimeout(autoPopupTimer);
     pendingConfirmAction = null;
-    document.getElementById("modalVisual").innerHTML = "";
-    document.getElementById("modalTitle").textContent = "Notice";
+    document.getElementById("modalVisual").innerHTML = `<div class="error-circle">!</div>`;
+    document.getElementById("modalTitle").textContent = "Error";
     document.getElementById("modalText").innerHTML = escapeHtml(messageText);
     document.getElementById("modalActions").innerHTML =
         `<button type="button" class="btn-royal" onclick="closeModal()">OK</button>`;
@@ -1153,6 +1183,27 @@ function clearCurrentSelection(afterConvert) {
 function markPayloadReady() {
     btnClearSelection.disabled = false;
     dropBox.classList.add("ready");
+}
+
+function getExpectedPdfName(email, name, folderName, pracNum) {
+    const base = (name || folderName || (email ? email.split("@")[0] : "")).trim();
+    const num = String(pracNum || "").trim();
+    if (!base || !num) return "";
+    return `${base} PRACTICAL - ${num}.pdf`.toLowerCase();
+}
+
+function findExistingDuplicateInList(email, name, folderName, pracNum) {
+    const targetName = getExpectedPdfName(email, name, folderName, pracNum);
+    const targetNum = String(pracNum || "").trim().toLowerCase();
+
+    return (myPdfFiles || []).find((f) => {
+        const existingName = String(f.name || "").trim().toLowerCase();
+        if (targetName && existingName === targetName) return true;
+
+        const match = existingName.match(/practical\s*-\s*([^.]+)\.pdf$/i);
+        const existingNum = match ? String(match[1] || "").trim().toLowerCase() : "";
+        return !!(targetNum && existingNum && targetNum === existingNum);
+    }) || null;
 }
 
 function getLocalProfilesMap() {
@@ -1401,6 +1452,17 @@ async function convertToPdf() {
         return;
     }
 
+    // Check against active list (removed files are already gone from myPdfFiles)
+    await loadMyPdfs();
+    const duplicateItem = findExistingDuplicateInList(owner_email, student_name, folder_name, practical_num);
+    if (duplicateItem) {
+        const label = duplicateItem.name || `Practical ${practical_num}`;
+        st.innerHTML =
+            `<div class="msg-err"><b>${escapeHtml(label)}</b> પહેલેથી બની ગઈ છે! નવી બનાવવા માટે Practical Number બદલો અથવા નીચેથી Remove કરો.</div>`;
+        showDuplicateErrorPopup(label);
+        return;
+    }
+
     st.innerHTML = '<div class="live-summary">White-background PDF તૈયાર થઈ રહી છે...</div>';
     const res = await fetch("/build-pdf", {
         method: "POST",
@@ -1417,7 +1479,11 @@ async function convertToPdf() {
     });
     const data = await res.json();
     if (!res.ok) {
-        st.innerHTML = `<div class="msg-err">${escapeHtml(data.error || "PDF conversion error")}</div>`;
+        const errText = data.error || "PDF conversion error";
+        st.innerHTML = `<div class="msg-err">${escapeHtml(errText)}</div>`;
+        if (errText.toLowerCase().includes("exist") || errText.includes("પહેલેથી")) {
+            showDuplicateErrorPopup(practical_num);
+        }
         return;
     }
 
