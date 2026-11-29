@@ -1,0 +1,4 @@
+flask
+Pillow
+img2pdf
+gunicorn
