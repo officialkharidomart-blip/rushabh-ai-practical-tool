@@ -91,6 +91,24 @@
             font-weight: 900;
         }
 
+        .remember-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ink-muted);
+            cursor: pointer;
+        }
+
+        .remember-row input {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+            margin: 0;
+        }
+
         .container {
             width: 100%;
             max-width: 980px;
@@ -728,10 +746,15 @@
         <p class="desc">આ વેબસાઈટ ફક્ત તમારા પોતાના ઉપયોગ માટે છે. માન્ય Username અને Password નાખ્યા પછી જ ખુલશે.</p>
 
         <label for="authUserInput">Username</label>
-        <input type="text" id="authUserInput" autocomplete="off" placeholder="Username નાખો" required>
+        <input type="text" id="authUserInput" autocomplete="username" placeholder="Username નાખો" required>
 
         <label for="authPassInput">Password</label>
-        <input type="password" id="authPassInput" autocomplete="off" placeholder="Password નાખો" required>
+        <input type="password" id="authPassInput" autocomplete="current-password" placeholder="Password નાખો" required>
+
+        <label class="remember-row">
+            <input type="checkbox" id="chkRememberLogin" checked>
+            <span>આ PC માં Login Save રાખો (દર વખતે લખવું નહીં પડે)</span>
+        </label>
 
         <div class="btn-row">
             <button type="submit" class="btn-primary" style="width:100%;">🔓 Login</button>
@@ -896,6 +919,7 @@
 <script>
 const EXPECTED_USERNAME = "87654321";
 const EXPECTED_PASSWORD = "12345678";
+const STORAGE_SAVED_AUTH_KEY = "rushabh_ai_tool_pc_auth_v1";
 
 const STORAGE_LAST_EMAIL_KEY = "rushabh_ai_tool_last_email";
 const STORAGE_PROFILES_KEY = "rushabh_ai_tool_profiles";
@@ -926,6 +950,28 @@ const appModal = document.getElementById("appModal");
 const modalBox = document.getElementById("modalBox");
 const confettiLayer = document.getElementById("confettiLayer");
 
+function buildExpectedAuthProof() {
+    return `${EXPECTED_USERNAME}::${EXPECTED_PASSWORD}::VERIFIED`;
+}
+
+function hasSavedPcLogin() {
+    try {
+        return localStorage.getItem(STORAGE_SAVED_AUTH_KEY) === buildExpectedAuthProof();
+    } catch (_) {
+        return false;
+    }
+}
+
+function savePcLoginProof(shouldSave) {
+    try {
+        if (shouldSave) {
+            localStorage.setItem(STORAGE_SAVED_AUTH_KEY, buildExpectedAuthProof());
+        } else {
+            localStorage.removeItem(STORAGE_SAVED_AUTH_KEY);
+        }
+    } catch (_) {}
+}
+
 function syncGateView() {
     if (isSessionAuthenticated) {
         loginGate.style.display = "none";
@@ -940,16 +986,19 @@ function verifyPersonalLogin(event) {
     if (event) event.preventDefault();
     const uVal = (document.getElementById("authUserInput").value || "").trim();
     const pVal = document.getElementById("authPassInput").value || "";
+    const rememberChecked = !!(document.getElementById("chkRememberLogin") && document.getElementById("chkRememberLogin").checked);
     const msgEl = document.getElementById("loginStatusMsg");
 
     if (uVal === EXPECTED_USERNAME && pVal === EXPECTED_PASSWORD) {
         isSessionAuthenticated = true;
+        savePcLoginProof(rememberChecked);
         msgEl.innerHTML = "";
         document.getElementById("authUserInput").value = "";
         document.getElementById("authPassInput").value = "";
         syncGateView();
     } else {
         isSessionAuthenticated = false;
+        savePcLoginProof(false);
         syncGateView();
         msgEl.innerHTML = `<div class="msg-err">❌ ખોટો Username અથવા Password! ફક્ત માન્ય credentials થી જ login થશે.</div>`;
     }
@@ -957,6 +1006,7 @@ function verifyPersonalLogin(event) {
 
 function logoutPersonalSession() {
     isSessionAuthenticated = false;
+    savePcLoginProof(false);
     closeModal();
     document.getElementById("authUserInput").value = "";
     document.getElementById("authPassInput").value = "";
@@ -1843,6 +1893,7 @@ function escapeJs(str) {
 }
 
 (function initApp() {
+    isSessionAuthenticated = hasSavedPcLogin();
     syncGateView();
     applyTheme(localStorage.getItem(STORAGE_THEME_KEY) || "light");
     const lastEmail = (localStorage.getItem(STORAGE_LAST_EMAIL_KEY) || "").trim().toLowerCase();
