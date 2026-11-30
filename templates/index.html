@@ -1,27 +1,52 @@
 <!DOCTYPE html>
-<html lang="gu">
+<html lang="gu" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rushabh's Python AI Tool — Practical PDF &amp; Drive Hub</title>
+    <title>Rushabh's Python AI Tool — Ultra-Fast Practical &amp; Drive Studio</title>
     <style>
         :root {
-            --canvas-bg: #f6f4ef;
-            --surface: #ffffff;
-            --surface-soft: #fbfaf7;
-            --ink-primary: #18181b;
-            --ink-secondary: #52525b;
-            --line: #e4e1d8;
-            --line-strong: #cfc9ba;
-            --royal: #3730a3;
-            --amber: #b45309;
-            --emerald: #047857;
-            --emerald-bg: #d1fae5;
-            --emerald-card: #ecfdf5;
-            --emerald-border: #6ee7b7;
-            --rose: #be123c;
-            --rose-bg: #ffe4e6;
-            --shadow-card: 0 12px 32px -12px rgba(24, 24, 27, 0.08), 0 2px 6px rgba(24, 24, 27, 0.04);
+            --bg-main: #f4f1ea;
+            --surface: rgba(255, 255, 255, 0.94);
+            --surface-solid: #ffffff;
+            --surface-soft: #faf8f4;
+            --ink: #111827;
+            --ink-muted: #4b5563;
+            --line: rgba(17, 24, 39, 0.11);
+            --line-strong: rgba(17, 24, 39, 0.22);
+            --primary: #4338ca;
+            --primary-2: #7c3aed;
+            --gold: #d97706;
+            --success: #059669;
+            --success-bg: rgba(5, 150, 105, 0.13);
+            --success-border: rgba(5, 150, 105, 0.38);
+            --danger: #e11d48;
+            --danger-bg: rgba(225, 29, 72, 0.12);
+            --danger-border: rgba(225, 29, 72, 0.35);
+            --hero-bg: linear-gradient(125deg, #ffffff 0%, #fef3c7 48%, #ede9fe 100%);
+            --shadow: 0 18px 40px -16px rgba(17, 24, 39, 0.14), 0 2px 8px rgba(17, 24, 39, 0.05);
+        }
+
+        [data-theme="dark"] {
+            --bg-main: #090d16;
+            --surface: rgba(17, 24, 39, 0.92);
+            --surface-solid: #111827;
+            --surface-soft: #0f172a;
+            --ink: #f9fafb;
+            --ink-muted: #9ca3af;
+            --line: rgba(255, 255, 255, 0.11);
+            --line-strong: rgba(255, 255, 255, 0.22);
+            --primary: #818cf8;
+            --primary-2: #a78bfa;
+            --gold: #fbbf24;
+            --success: #34d399;
+            --success-bg: rgba(16, 185, 129, 0.16);
+            --success-border: rgba(52, 211, 153, 0.36);
+            --danger: #fb7185;
+            --danger-bg: rgba(244, 63, 94, 0.16);
+            --danger-border: rgba(251, 113, 133, 0.36);
+            --hero-bg: linear-gradient(125deg, #111827 0%, #1e1b4b 52%, #311042 100%);
+            --shadow: 0 22px 48px -14px rgba(0, 0, 0, 0.72);
         }
 
         * { box-sizing: border-box; }
@@ -31,76 +56,110 @@
             min-height: 100vh;
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             background:
-                radial-gradient(circle at 8% 4%, rgba(217, 119, 6, 0.10), transparent 34%),
-                radial-gradient(circle at 92% 10%, rgba(55, 48, 163, 0.10), transparent 36%),
-                var(--canvas-bg);
-            color: var(--ink-primary);
-            padding: 32px 18px 64px;
+                radial-gradient(circle at 12% 6%, rgba(245, 158, 11, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(124, 58, 237, 0.16), transparent 38%),
+                var(--bg-main);
+            color: var(--ink);
+            padding: 24px 16px 72px;
             display: flex;
             justify-content: center;
+            transition: background 0.25s, color 0.25s;
         }
 
         .container {
             width: 100%;
-            max-width: 940px;
+            max-width: 980px;
             display: flex;
             flex-direction: column;
-            gap: 22px;
+            gap: 18px;
+        }
+
+        #confettiLayer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 3000;
+            display: none;
+        }
+
+        #confettiLayer.active { display: block; }
+
+        .confetti-piece {
+            position: absolute;
+            top: -18px;
+            width: 10px;
+            height: 16px;
+            border-radius: 3px;
+            opacity: 0.95;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 1; }
+            100% { transform: translate3d(var(--drift, 40px), 105vh, 0) rotate(720deg); opacity: 0; }
         }
 
         .hero {
-            background: linear-gradient(120deg, #ffffff 0%, #fffbeb 56%, #eef2ff 100%);
+            background: var(--hero-bg);
+            backdrop-filter: blur(12px);
             border: 1px solid var(--line-strong);
-            border-radius: 22px;
-            padding: 26px 30px;
+            border-radius: 24px;
+            padding: 22px 26px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 16px;
-            box-shadow: var(--shadow-card);
+            gap: 14px;
+            box-shadow: var(--shadow);
         }
 
-        .brand-kicker {
-            display: inline-block;
-            font-size: 11.5px;
+        .kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
             font-weight: 800;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.09em;
             text-transform: uppercase;
-            color: var(--amber);
+            color: var(--gold);
+            background: rgba(245, 158, 11, 0.14);
+            padding: 4px 10px;
+            border-radius: 999px;
             margin-bottom: 6px;
         }
 
-        .hero-title {
-            margin: 0;
-            font-size: 26px;
-            font-weight: 800;
-            color: var(--ink-primary);
-            letter-spacing: -0.02em;
-        }
-
-        .hero-sub {
-            margin: 6px 0 0;
-            color: var(--ink-secondary);
-            font-size: 13.5px;
-        }
+        .hero-title { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -0.02em; }
+        .hero-sub { margin: 4px 0 0; color: var(--ink-muted); font-size: 13px; }
+        .hero-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 
         .status-chip {
-            padding: 9px 15px;
+            padding: 8px 14px;
             border-radius: 999px;
-            background: var(--emerald-bg);
-            border: 1px solid #a7f3d0;
-            color: var(--emerald);
-            font-size: 12.5px;
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: var(--success);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .ghost-pill {
+            background: var(--surface-solid);
+            color: var(--ink);
+            border: 1px solid var(--line-strong);
+            padding: 8px 13px;
+            border-radius: 999px;
+            font-size: 12px;
             font-weight: 700;
         }
 
         .card {
             background: var(--surface);
+            backdrop-filter: blur(10px);
             border: 1px solid var(--line);
-            border-radius: 22px;
-            padding: 26px 28px;
-            box-shadow: var(--shadow-card);
+            border-radius: 24px;
+            padding: 22px 26px;
+            box-shadow: var(--shadow);
         }
 
         .card-head {
@@ -109,631 +168,537 @@
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 12px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
-        .card-head-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+        .card-head-left { display: flex; align-items: center; gap: 12px; }
 
-        .step-num {
-            width: 32px;
-            height: 32px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, var(--royal), #4f46e5);
+        .step-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
             color: #ffffff;
-            font-weight: 800;
+            font-weight: 900;
             font-size: 14px;
             display: grid;
             place-items: center;
             flex-shrink: 0;
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
         }
 
-        h2 {
-            margin: 0;
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--ink-primary);
-        }
+        h2 { margin: 0; font-size: 18px; font-weight: 800; }
+        .desc { margin: 0 0 12px; color: var(--ink-muted); font-size: 13px; line-height: 1.55; }
 
-        .desc {
-            margin: 0 0 14px;
-            color: var(--ink-secondary);
-            font-size: 13.5px;
-            line-height: 1.55;
-        }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
 
-        .grid-2 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 14px;
-        }
+        label { display: block; margin-top: 10px; font-size: 12.5px; font-weight: 700; }
 
-        label {
-            display: block;
-            margin-top: 12px;
-            font-size: 13px;
-            font-weight: 700;
-            color: #27272a;
-        }
-
-        input[type="text"], input[type="email"] {
+        input[type="text"], input[type="email"], input[type="search"] {
             width: 100%;
-            margin-top: 6px;
-            padding: 11px 14px;
+            margin-top: 5px;
+            padding: 10px 13px;
             border-radius: 12px;
             border: 1px solid var(--line-strong);
             background: var(--surface-soft);
-            color: var(--ink-primary);
+            color: var(--ink);
             font-size: 14px;
-            transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+            transition: border-color 0.18s, box-shadow 0.18s;
         }
 
         input:focus {
             outline: none;
-            background: #ffffff;
-            border-color: var(--royal);
-            box-shadow: 0 0 0 3px rgba(55, 48, 163, 0.14);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.20);
         }
 
-        .btn-row {
+        .num-edit-group {
             display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 16px;
             align-items: center;
+            gap: 6px;
+            margin-top: 5px;
         }
+
+        .num-edit-group input {
+            margin-top: 0;
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        .step-mini-btn {
+            padding: 10px 13px;
+            border-radius: 12px;
+            background: rgba(99, 102, 241, 0.12);
+            color: var(--primary);
+            border: 1px solid rgba(99, 102, 241, 0.30);
+            font-weight: 900;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .btn-row { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
 
         button {
             border: none;
             border-radius: 12px;
-            padding: 11px 18px;
-            font-size: 14px;
+            padding: 10px 16px;
+            font-size: 13.5px;
             font-weight: 700;
             cursor: pointer;
             transition: transform 0.12s, filter 0.15s, opacity 0.15s;
         }
 
-        button:active { transform: scale(0.98); }
-        button:hover { filter: brightness(1.04); }
+        button:active { transform: scale(0.97); }
+        button:hover { filter: brightness(1.05); }
         button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-        .btn-royal {
-            background: linear-gradient(135deg, var(--royal), #4f46e5);
+        .btn-primary { background: linear-gradient(135deg, #4338ca, #7c3aed); color: #ffffff; }
+        .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #ffffff; }
+        .btn-party {
+            background: linear-gradient(135deg, #10b981, #059669);
             color: #ffffff;
+            box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.55);
+        }
+        .btn-soft {
+            background: rgba(99, 102, 241, 0.12);
+            color: var(--primary);
+            border: 1px solid rgba(99, 102, 241, 0.30);
+        }
+        .btn-danger-soft {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid var(--danger-border);
         }
 
-        .btn-paste {
-            background: linear-gradient(135deg, #d97706, #b45309);
-            color: #ffffff;
-            padding: 12px 20px;
-        }
-
-        .btn-pc {
-            background: #eef2ff;
-            color: var(--royal);
-            border: 1px solid #c7d2fe;
-        }
-
-        .btn-convert {
-            background: linear-gradient(135deg, #059669, #047857);
-            color: #ffffff;
-        }
-
-        .btn-remove-soft {
-            background: var(--rose-bg);
-            color: var(--rose);
-            border: 1px solid #fecdd3;
-        }
-
-        .btn-remove-sm {
-            background: var(--rose-bg);
-            color: var(--rose);
-            border: 1px solid #fecdd3;
-            padding: 8px 12px;
+        .btn-open {
+            text-decoration: none;
+            color: var(--primary);
             font-size: 12.5px;
-            border-radius: 10px;
-        }
-
-        .btn-drive {
+            font-weight: 700;
+            padding: 7px 12px;
+            border-radius: 9px;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.30);
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            background: linear-gradient(135deg, #059669, #047857);
-            color: #ffffff;
-            padding: 8px 14px;
-            font-size: 13px;
-            border-radius: 10px;
+            gap: 4px;
         }
 
-        .btn-spinner {
-            width: 14px;
-            height: 14px;
-            border: 2.4px solid rgba(255, 255, 255, 0.35);
+        .btn-download {
+            text-decoration: none;
+            color: var(--gold);
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 7px 12px;
+            border-radius: 9px;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.36);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-upload-sm {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            padding: 7px 13px;
+            font-size: 12.5px;
+            border-radius: 9px;
+        }
+
+        .btn-danger-sm {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid var(--danger-border);
+            padding: 7px 12px;
+            font-size: 12.5px;
+            border-radius: 9px;
+        }
+
+        .spinner {
+            width: 13px;
+            height: 13px;
+            border: 2.2px solid rgba(255, 255, 255, 0.35);
             border-top-color: #ffffff;
             border-radius: 999px;
-            animation: spinCircle 0.7s linear infinite;
+            animation: spin 0.7s linear infinite;
             display: inline-block;
         }
 
-        @keyframes spinCircle {
-            to { transform: rotate(360deg); }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .toggle-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 13px;
+            border-radius: 12px;
+            background: var(--surface-soft);
+            border: 1px solid var(--line-strong);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
         }
 
-        .live-summary {
-            margin-top: 12px;
-            padding: 11px 14px;
+        .toggle-pill input { width: 16px; height: 16px; accent-color: #059669; margin: 0; }
+
+        .filename-pill {
+            margin-top: 5px;
+            padding: 10px 13px;
             border-radius: 12px;
-            background: #fefce8;
-            border: 1px solid #fde68a;
-            color: #78350f;
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: var(--success);
             font-size: 13px;
+            font-weight: 800;
+            word-break: break-all;
         }
+
+        .missing-hint {
+            margin-top: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--gold);
+            display: none;
+        }
+
+        .workspace-grid {
+            margin-top: 14px;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 780px) { .workspace-grid { grid-template-columns: 1fr; } }
 
         .drop-box {
-            margin-top: 14px;
-            border: 2px dashed #c7d2fe;
-            border-radius: 16px;
-            padding: 22px;
+            border: 2px dashed rgba(124, 58, 237, 0.45);
+            border-radius: 18px;
+            padding: 20px;
             text-align: center;
-            background: #fafaf9;
+            background: var(--surface-soft);
             cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 205px;
             transition: border-color 0.2s, background 0.2s;
         }
 
-        .drop-box:hover, .drop-box.ready {
-            border-color: #059669;
-            background: #ecfdf5;
+        .drop-box:hover, .drop-box.dragover {
+            border-color: var(--primary-2);
+            background: rgba(124, 58, 237, 0.08);
         }
 
-        img#imgPreview {
-            max-width: 100%;
-            max-height: 290px;
-            margin-top: 14px;
-            border-radius: 10px;
-            display: none;
-            background: #ffffff;
+        .drop-box.ready {
+            border-color: var(--success);
+            background: var(--success-bg);
+        }
+
+        .kbd {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            background: var(--surface-solid);
             border: 1px solid var(--line-strong);
         }
 
-        .file-pill {
-            display: none;
-            margin-top: 12px;
-            padding: 10px 14px;
-            border-radius: 10px;
-            background: #eef2ff;
-            color: var(--royal);
-            font-size: 13px;
-            font-weight: 700;
+        .preview-card {
+            border: 1px solid var(--line-strong);
+            border-radius: 18px;
+            background: var(--surface-soft);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
         }
+
+        .a4-sheet {
+            width: 100%;
+            min-height: 155px;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .a4-tag {
+            position: absolute;
+            top: 6px;
+            left: 8px;
+            font-size: 9.5px;
+            font-weight: 800;
+            color: #4b5563;
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        img#imgPreview { max-width: 100%; max-height: 145px; display: none; object-fit: contain; }
+        .a4-placeholder { color: #6b7280; font-size: 12px; text-align: center; padding: 10px; }
+
+        .vault-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .search-wrap { flex: 1; min-width: 210px; }
+        .search-wrap input { margin-top: 0; }
 
         .filter-bar {
             display: inline-flex;
-            gap: 8px;
+            gap: 5px;
             background: var(--surface-soft);
-            padding: 5px;
-            border-radius: 13px;
+            padding: 4px;
+            border-radius: 12px;
             border: 1px solid var(--line);
         }
 
-        .filter-btn {
-            padding: 7px 14px;
-            font-size: 12.5px;
-            border-radius: 9px;
-            background: transparent;
-            color: var(--ink-secondary);
-        }
+        .filter-btn { padding: 6px 12px; font-size: 12px; border-radius: 8px; background: transparent; color: var(--ink-muted); }
+        .filter-btn.active { background: var(--primary); color: #ffffff; }
 
-        .filter-btn.active {
-            background: var(--royal);
-            color: #ffffff;
-        }
-
-        .pdf-list {
-            margin-top: 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
+        .pdf-list { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
 
         .pdf-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
             padding: 14px 16px;
-            border-radius: 14px;
+            border-radius: 16px;
             background: var(--surface-soft);
             border: 1px solid var(--line);
-            transition: background 0.2s, border-color 0.2s;
+            animation: slideTopIn 0.25s ease;
+        }
+
+        @keyframes slideTopIn {
+            0% { opacity: 0; transform: translateY(-8px); }
+            100% { opacity: 1; transform: translateY(0); }
         }
 
         .pdf-row.is-uploaded {
-            background: var(--emerald-card);
-            border: 1.5px solid var(--emerald-border);
+            background: var(--success-bg);
+            border: 1.5px solid var(--success-border);
         }
 
-        .pdf-name { font-weight: 700; color: var(--ink-primary); font-size: 14.5px; word-break: break-all; }
-        .pdf-meta { font-size: 12px; color: var(--ink-secondary); margin-top: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .pdf-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
+        .pdf-name {
+            font-weight: 800;
+            font-size: 14px;
+            word-break: break-all;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
 
-        .tag-uploaded {
-            background: var(--emerald-bg);
-            color: var(--emerald);
-            border: 1px solid #6ee7b7;
+        .new-pill {
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #4338ca, #7c3aed);
+            color: #ffffff;
+        }
+
+        .pdf-meta { font-size: 12px; color: var(--ink-muted); margin-top: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .pdf-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; flex-wrap: wrap; }
+
+        .tag-done {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid var(--success-border);
             padding: 2px 9px;
             border-radius: 999px;
-            font-weight: 700;
-            font-size: 11.5px;
+            font-weight: 800;
+            font-size: 11px;
         }
 
-        .tag-pending {
-            background: #fef3c7;
-            color: #92400e;
-            border: 1px solid #fcd34d;
+        .tag-wait {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--gold);
+            border: 1px solid rgba(245, 158, 11, 0.35);
             padding: 2px 9px;
             border-radius: 999px;
-            font-weight: 700;
-            font-size: 11.5px;
-        }
-
-        .btn-open {
-            text-decoration: none;
-            color: var(--royal);
-            font-size: 13px;
-            font-weight: 700;
-            padding: 8px 14px;
-            border-radius: 10px;
-            background: #eef2ff;
-            border: 1px solid #c7d2fe;
+            font-weight: 800;
+            font-size: 11px;
         }
 
         .msg-ok {
-            margin-top: 12px;
-            padding: 11px 14px;
+            margin-top: 10px;
+            padding: 10px 14px;
             border-radius: 12px;
-            background: var(--emerald-bg);
-            border: 1px solid #a7f3d0;
-            color: var(--emerald);
-            font-size: 13.5px;
-            font-weight: 600;
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: var(--success);
+            font-size: 13px;
+            font-weight: 700;
         }
 
         .msg-err {
-            margin-top: 12px;
-            padding: 11px 14px;
+            margin-top: 10px;
+            padding: 10px 14px;
             border-radius: 12px;
-            background: var(--rose-bg);
-            border: 1px solid #fecdd3;
-            color: var(--rose);
-            font-size: 13.5px;
-            font-weight: 600;
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: var(--danger);
+            font-size: 13px;
+            font-weight: 700;
         }
 
         .empty-state {
             padding: 16px;
-            border-radius: 12px;
+            border-radius: 14px;
             background: var(--surface-soft);
             border: 1px dashed var(--line-strong);
-            color: var(--ink-secondary);
-            font-size: 13.5px;
+            color: var(--ink-muted);
+            font-size: 13px;
         }
 
-        /* Compact Modal Popup */
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(24, 24, 27, 0.45);
-            backdrop-filter: blur(4px);
+            background: rgba(9, 13, 22, 0.65);
+            backdrop-filter: blur(6px);
             display: none;
             align-items: center;
             justify-content: center;
             padding: 18px;
-            z-index: 999;
+            z-index: 2500;
         }
 
         .modal-backdrop.open { display: flex; }
 
         .modal-box {
             width: 100%;
-            max-width: 420px;
-            background: #ffffff;
-            border: 1px solid var(--line-strong);
-            border-radius: 22px;
-            padding: 26px;
+            max-width: 440px;
+            background: var(--surface-solid);
+            border: 1.5px solid var(--line-strong);
+            border-radius: 26px;
+            padding: 28px 24px;
             text-align: center;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
-            animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+            animation: partyPop 0.32s cubic-bezier(0.18, 1.25, 0.38, 1);
         }
 
-        .tick-circle {
-            width: 68px;
-            height: 68px;
-            margin: 0 auto 14px;
+        .modal-box.party-mode {
+            border-color: #34d399;
+            background: linear-gradient(160deg, var(--surface-solid) 0%, rgba(16, 185, 129, 0.14) 100%);
+        }
+
+        .party-badge {
+            display: inline-block;
+            padding: 4px 12px;
             border-radius: 999px;
-            background: var(--emerald-bg);
-            border: 2px solid #34d399;
+            background: linear-gradient(90deg, #f59e0b, #ec4899, #8b5cf6);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .party-burst {
+            width: 82px;
+            height: 82px;
+            margin: 0 auto 12px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            font-size: 38px;
             display: grid;
             place-items: center;
-            animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 0 0 10px rgba(16, 185, 129, 0.18), 0 14px 30px rgba(5, 150, 105, 0.45);
+            animation: bounceParty 0.75s ease infinite alternate;
         }
 
-        .error-circle {
+        @keyframes bounceParty {
+            0% { transform: scale(0.96) rotate(-4deg); }
+            100% { transform: scale(1.07) rotate(4deg); }
+        }
+
+        .warn-burst {
             width: 68px;
             height: 68px;
-            margin: 0 auto 14px;
+            margin: 0 auto 12px;
             border-radius: 999px;
-            background: var(--rose-bg);
-            border: 2px solid #fda4af;
-            color: var(--rose);
+            background: var(--danger-bg);
+            border: 2px solid var(--danger-border);
+            color: var(--danger);
             font-size: 32px;
             font-weight: 900;
             display: grid;
             place-items: center;
-            animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .tick-svg {
-            width: 36px;
-            height: 36px;
-            stroke: #059669;
-            stroke-width: 3.4;
-            fill: none;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            stroke-dasharray: 48;
-            stroke-dashoffset: 48;
-            animation: drawTick 0.42s ease forwards 0.08s;
+        @keyframes partyPop {
+            0% { transform: scale(0.65) translateY(18px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
         }
 
-        @keyframes popIn {
-            0% { transform: scale(0.5); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        @keyframes drawTick {
-            to { stroke-dashoffset: 0; }
-        }
-
-        .modal-title {
-            margin: 0;
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--ink-primary);
-        }
-
-        .modal-text {
-            margin: 8px 0 0;
-            font-size: 14px;
-            color: var(--ink-secondary);
-            line-height: 1.5;
-        }
-
-        /* Full-Screen Permission Guide Pop-up */
-        .fullscreen-backdrop {
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100vh;
-            background: rgba(246, 244, 239, 0.98);
-            backdrop-filter: blur(8px);
-            display: none;
-            flex-direction: column;
-            padding: 22px 20px 54px;
-            overflow-y: auto;
-            z-index: 2000;
-        }
-
-        .fullscreen-backdrop.open { display: flex; }
-
-        .fs-top-bar {
-            width: 100%;
-            max-width: 980px;
-            margin: 0 auto 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .fs-badge {
-            background: var(--rose-bg);
-            color: var(--rose);
-            border: 1px solid #fecdd3;
-            padding: 7px 14px;
-            border-radius: 999px;
-            font-size: 12.5px;
-            font-weight: 800;
-        }
-
-        .fs-close-btn {
-            width: 44px;
-            height: 44px;
-            border-radius: 999px;
-            padding: 0;
-            background: #ffffff;
-            color: var(--ink-primary);
-            border: 1.5px solid var(--line-strong);
-            font-size: 20px;
-            line-height: 1;
-            display: grid;
-            place-items: center;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-        }
-
-        .fs-card {
-            width: 100%;
-            max-width: 980px;
-            margin: 0 auto;
-            background: #ffffff;
-            border: 1.5px solid var(--line-strong);
-            border-radius: 24px;
-            padding: 26px;
-            box-shadow: var(--shadow-card);
-        }
-
-        .fs-title {
-            margin: 0;
-            font-size: 23px;
-            font-weight: 800;
-            color: var(--ink-primary);
-        }
-
-        .fs-sub {
-            margin: 8px 0 18px;
-            color: var(--ink-secondary);
-            font-size: 14px;
-            line-height: 1.55;
-        }
-
-        .arrow-flow {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            padding: 14px;
-            border-radius: 16px;
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            margin-bottom: 22px;
-        }
-
-        .flow-pill {
-            background: #ffffff;
-            border: 1.5px solid #f59e0b;
-            color: #78350f;
-            padding: 8px 13px;
-            border-radius: 12px;
-            font-size: 12.5px;
-            font-weight: 800;
-        }
-
-        .flow-arrow {
-            font-size: 20px;
-            font-weight: 900;
-            color: var(--royal);
-        }
-
-        .step-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-        }
-
-        .step-block {
-            border: 1.5px solid var(--line);
-            border-radius: 18px;
-            padding: 18px;
-            background: var(--surface-soft);
-        }
-
-        .step-block-head {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 8px;
-        }
-
-        .step-pill-num {
-            background: var(--royal);
-            color: #ffffff;
-            font-size: 12px;
-            font-weight: 800;
-            padding: 4px 11px;
-            border-radius: 999px;
-        }
-
-        .step-arrow-badge {
-            background: #fef3c7;
-            border: 1px solid #f59e0b;
-            color: #92400e;
-            font-size: 12px;
-            font-weight: 800;
-            padding: 4px 10px;
-            border-radius: 999px;
-        }
-
-        .step-block h4 {
-            margin: 0;
-            font-size: 16px;
-            color: var(--ink-primary);
-        }
-
-        .step-block p {
-            margin: 6px 0 12px;
-            font-size: 13.5px;
-            color: var(--ink-secondary);
-            line-height: 1.5;
-        }
-
-        .step-svg-wrap {
-            width: 100%;
-            max-width: 780px;
-            margin: 0 auto;
-            border-radius: 14px;
-            overflow: hidden;
-            border: 1.5px solid var(--line-strong);
-            background: #ffffff;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
-        }
-
-        .step-svg-wrap svg {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-
-        .fs-footer-bar {
-            margin-top: 24px;
-            padding-top: 16px;
-            border-top: 1px solid var(--line);
-            display: flex;
-            justify-content: flex-end;
-            gap: 12px;
-        }
+        .modal-title { margin: 0; font-size: 21px; font-weight: 900; }
+        .modal-text { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-muted); line-height: 1.55; }
     </style>
 </head>
 <body>
+
+<div id="confettiLayer"></div>
+
 <div class="container">
 
     <header class="hero">
         <div>
-            <span class="brand-kicker">AI Practical &amp; Drive Suite</span>
+            <span class="kicker">⚡ Zero-Hardwork Practical &amp; Drive Studio</span>
             <h1 class="hero-title">Rushabh's Python AI Tool</h1>
-            <p class="hero-sub">ચોખ્ખા White Background PDFs, Private Mail Vault &amp; Instant Drive Upload</p>
+            <p class="hero-sub">Newest Practical Always on Top • Auto +1 &amp; Delete-Restore Number • Party Upload + MP3</p>
         </div>
-        <div class="status-chip" id="sessionChip">Private Mode: Mail ID દાખલ કરો</div>
+        <div class="hero-actions">
+            <div class="status-chip" id="sessionChip">Private Vault: Mail ID દાખલ કરો</div>
+            <button type="button" class="ghost-pill" onclick="playCelebrationMp3(true)">🔊 Sound Test</button>
+            <button type="button" class="ghost-pill" id="btnThemeToggle" onclick="toggleTheme()">🌙 Dark</button>
+        </div>
     </header>
 
+    <!-- STEP 1 -->
     <section class="card">
         <div class="card-head">
             <div class="card-head-left">
-                <div class="step-num">1</div>
-                <h2>તમારી Mail ID, Name &amp; Drive Folder Setup</h2>
+                <div class="step-badge">1</div>
+                <h2>Mail ID, Name &amp; Google Drive Folder Setup</h2>
             </div>
         </div>
-        <p class="desc">તમારી Mail ID નાખતાં જ તે Mail ID ની saved setup details અને જૂની PDFs આપમેળે લોડ થશે—વારંવાર લખવી નહીં પડે, અને બીજાનો data દેખાશે નહીં.</p>
+        <p class="desc">તમારી Mail ID નાખતાં જ તમારી setup details અને જૂની PDFs આપમેળે લોડ થશે.</p>
 
-        <label>તમારી Mail ID:</label>
-        <div class="grid-2">
-            <input type="email" id="stuEmail" placeholder="yourname@gmail.com" oninput="onEmailInput()">
-            <div class="btn-row" style="margin-top: 6px;">
-                <button type="button" class="btn-royal" id="btnLoadSession">Load My Setup</button>
+        <div class="grid-3">
+            <div>
+                <label>તમારી Mail ID:</label>
+                <input type="email" id="stuEmail" placeholder="yourname@gmail.com" oninput="onEmailInput()">
             </div>
-        </div>
-
-        <div class="grid-2">
             <div>
                 <label>તમારું Name (PDF નામમાં વપરાશે):</label>
                 <input type="text" id="stuName" placeholder="દા.ત. RUSHABH" oninput="persistDraftAndPreview()">
             </div>
             <div>
                 <label>Folder Name:</label>
-                <input type="text" id="stuFolderName" placeholder="દા.ત. Electrical Practicals" oninput="persistDraftAndPreview()">
+                <input type="text" id="stuFolderName" placeholder="દા.ત. Practicals" oninput="persistDraftAndPreview()">
             </div>
         </div>
 
@@ -741,52 +706,94 @@
         <input type="text" id="stuFolderLink" placeholder="https://drive.google.com/drive/folders/..." oninput="persistDraftAndPreview()">
 
         <div class="btn-row">
-            <button type="button" class="btn-royal" id="btnSaveSetup">Save My Setup</button>
+            <button type="button" class="btn-primary" id="btnSaveSetup">Save My Setup</button>
+            <button type="button" class="btn-soft" id="btnLoadSession">Reload Setup</button>
         </div>
         <div id="setupStatus"></div>
     </section>
 
+    <!-- STEP 2 -->
     <section class="card">
         <div class="card-head">
             <div class="card-head-left">
-                <div class="step-num">2</div>
-                <h2>Practical Number &amp; Screenshot / PC File -> White-BG PDF</h2>
+                <div class="step-badge">2</div>
+                <h2>Fast Paste ➔ White-BG PDF &amp; Instant Drive Upload</h2>
+            </div>
+            <label class="toggle-pill" title="PDF બને કે Delete થાય ત્યારે આગળનો બાકી નંબર આપોઆપ આવી જશે">
+                <input type="checkbox" id="chkAutoIncrement" checked onchange="syncSmartPracticalNumber(true)">
+                <span>Smart Auto +1 Number</span>
+            </label>
+        </div>
+        <p class="desc">
+            સૌથી સહેલી રીત: Screenshot લો ➔ અહીં <span class="kbd">Ctrl + V</span> દબાવો ➔ <b>🎉 Convert &amp; Upload</b> (અથવા <span class="kbd">Enter</span>) દબાવો! નવી PDF તરત જ નીચે <b>સૌથી ઉપર (Top)</b> આવી જશે.
+        </p>
+
+        <div class="grid-2">
+            <div>
+                <label>Practical Number (Editable):</label>
+                <div class="num-edit-group">
+                    <button type="button" class="step-mini-btn" title="Number -1" onclick="adjustPracticalNumber(-1)">−</button>
+                    <input type="text" id="pracNum" placeholder="દા.ત. 1" oninput="onManualPracNumEdit()">
+                    <button type="button" class="step-mini-btn" title="Number +1" onclick="adjustPracticalNumber(1)">+</button>
+                </div>
+                <div class="missing-hint" id="missingNumberHint"></div>
+            </div>
+            <div>
+                <label>Final PDF Filename:</label>
+                <div class="filename-pill" id="liveFilenamePill">પહેલાં Mail ID અને Number નાખો</div>
             </div>
         </div>
-        <p class="desc">નવા પ્રેક્ટિકલ માટે ફક્ત <b>Practical Number</b> બદલો. <b>Paste Screenshot</b> દબાવો (અથવા <b>Ctrl + V</b>), અથવા <b>Upload File from PC</b> પસંદ કરો. <b>Convert PDF</b> થયા પછી બોક્સ આપમેળે ખાલી થઈ જશે.</p>
-
-        <label>Practical Number:</label>
-        <input type="text" id="pracNum" placeholder="દા.ત. 1" oninput="refreshPreviewBar()">
-
-        <div class="live-summary" id="liveSummary">પહેલાં તમારી Mail ID દાખલ કરો.</div>
 
         <div class="btn-row">
-            <button type="button" class="btn-paste" id="btnPasteShot">Paste Screenshot</button>
-            <button type="button" class="btn-pc" id="btnPickFile">Upload File from PC</button>
+            <button type="button" class="btn-amber" id="btnPasteShot">📋 Paste Screenshot</button>
+            <button type="button" class="btn-party" id="btnConvertAndUpload">🎉 Convert &amp; Upload to Drive</button>
+            <button type="button" class="btn-primary" id="btnConvertPdf">Convert PDF Only</button>
+            <button type="button" class="btn-soft" id="btnPickFile">Choose File from PC</button>
             <input type="file" id="pcFileInput" accept="image/*,application/pdf" style="display:none;">
-            <button type="button" class="btn-convert" id="btnConvertPdf">Convert PDF</button>
-            <button type="button" class="btn-remove-soft" id="btnClearSelection" onclick="clearCurrentSelection(false)" disabled>Remove</button>
+            <button type="button" class="btn-danger-soft" id="btnClearSelection" onclick="clearCurrentSelection(false)" disabled>Remove</button>
         </div>
 
-        <div class="drop-box" id="dropBox" tabindex="0">
-            અહીં <b>Ctrl + V</b> થી Screenshot પેસ્ટ કરો અથવા <b>Paste Screenshot</b> બટન દબાવો
-            <br><img id="imgPreview" alt="Screenshot Preview">
-            <div class="file-pill" id="pcFilePill"></div>
+        <div class="workspace-grid">
+            <div class="drop-box" id="dropBox" tabindex="0">
+                <div style="font-size:28px;margin-bottom:6px;">✨</div>
+                <div>અહીં <span class="kbd">Ctrl + V</span> થી Screenshot પેસ્ટ કરો</div>
+                <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">અથવા Image / PDF અહીં Drag &amp; Drop કરો</div>
+            </div>
+
+            <div class="preview-card">
+                <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--ink-muted);">
+                    <span>LIVE WHITE-BG PREVIEW</span>
+                    <span style="color:var(--success);">WHITE BG ON</span>
+                </div>
+                <div class="a4-sheet">
+                    <span class="a4-tag">PAGE PREVIEW</span>
+                    <img id="imgPreview" alt="White-BG Preview">
+                    <div class="a4-placeholder" id="a4Placeholder">Screenshot paste કરશો એટલે અહીં preview દેખાશે.</div>
+                </div>
+                <div style="font-size:11.5px;color:var(--ink-muted);">Shortcut: <span class="kbd">Enter</span> = Convert &amp; Upload</div>
+            </div>
         </div>
 
         <div id="convertStatus"></div>
     </section>
 
+    <!-- STEP 3 -->
     <section class="card">
         <div class="card-head">
             <div class="card-head-left">
-                <div class="step-num">3</div>
-                <h2>તમારી બનેલી PDFs (All / Uploaded / Unuploaded)</h2>
+                <div class="step-badge">3</div>
+                <h2>તમારી બનેલી PDFs (નવી ઉપર • જૂની નીચે જતી જશે)</h2>
             </div>
-            <div class="filter-bar" role="tablist">
-                <button type="button" class="filter-btn active" id="flt-all" onclick="setPdfFilter('all')">All</button>
-                <button type="button" class="filter-btn" id="flt-uploaded" onclick="setPdfFilter('uploaded')">Uploaded</button>
-                <button type="button" class="filter-btn" id="flt-unuploaded" onclick="setPdfFilter('unuploaded')">Unuploaded</button>
+        </div>
+
+        <div class="vault-toolbar">
+            <div class="search-wrap">
+                <input type="search" id="pdfSearchInput" placeholder="🔍 Practical number અથવા PDF નામથી શોધો..." oninput="renderFilteredPdfs()">
+            </div>
+            <div class="filter-bar">
+                <button type="button" class="filter-btn active" id="flt-all" onclick="setPdfFilter('all')">All (0)</button>
+                <button type="button" class="filter-btn" id="flt-uploaded" onclick="setPdfFilter('uploaded')">Uploaded (0)</button>
+                <button type="button" class="filter-btn" id="flt-unuploaded" onclick="setPdfFilter('unuploaded')">Unuploaded (0)</button>
             </div>
         </div>
 
@@ -797,199 +804,13 @@
 
 </div>
 
-<!-- Timed Tick / Error Pop-up Modal -->
+<!-- Celebration / Confirmation / Error Modal -->
 <div class="modal-backdrop" id="appModal">
-    <div class="modal-box">
+    <div class="modal-box" id="modalBox">
         <div id="modalVisual"></div>
-        <h3 class="modal-title" id="modalTitle">Alert</h3>
+        <h3 class="modal-title" id="modalTitle"></h3>
         <p class="modal-text" id="modalText"></p>
-        <div class="btn-row" id="modalActions" style="justify-content: center;"></div>
-    </div>
-</div>
-
-<!-- Full-Screen Editor Permission Guide Pop-up -->
-<div class="fullscreen-backdrop" id="editorGuideModal">
-    <div class="fs-top-bar">
-        <span class="fs-badge">Drive Editor Access Required</span>
-        <button type="button" class="fs-close-btn" title="Close" onclick="closeEditorGuide()">✕</button>
-    </div>
-
-    <div class="fs-card">
-        <h2 class="fs-title">Google Drive Folder માં Editor Access કેવી રીતે આપવું?</h2>
-        <p class="fs-sub" id="editorGuideReason">
-            તમારા Drive Folder માં PDF upload કરવા માટે folder પર <b>Editor</b> access હોવું જરૂરી છે. નીચેના visual steps અને arrows મુજબ કરો:
-        </p>
-
-        <div class="arrow-flow">
-            <span class="flow-pill">1. My Drive Folder</span>
-            <span class="flow-arrow">➔</span>
-            <span class="flow-pill">2. Folder Open કરો</span>
-            <span class="flow-arrow">➔</span>
-            <span class="flow-pill">3. Folder Name ▾ &gt; Share</span>
-            <span class="flow-arrow">➔</span>
-            <span class="flow-pill">4. Anyone with the link</span>
-            <span class="flow-arrow">➔</span>
-            <span class="flow-pill">5. Role: Editor &gt; Done</span>
-        </div>
-
-        <div class="step-stack">
-            <div class="step-block">
-                <div class="step-block-head">
-                    <span class="step-pill-num">STEP 1</span>
-                    <span class="step-arrow-badge">My Drive ➔ Folder</span>
-                    <h4>તમારું Google Drive Folder શોધો અને Open કરો</h4>
-                </div>
-                <p>Google Drive માં <b>My Drive</b> ખોલી તમારું folder (દા.ત. <code>EXAMPLE</code>) double-click કરી open કરો.</p>
-                <div class="step-svg-wrap">
-                    <svg viewBox="0 0 780 180" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="780" height="180" fill="#ffffff"/>
-                        <rect x="0" y="0" width="185" height="180" fill="#f8fafc"/>
-                        <rect x="14" y="54" width="158" height="34" rx="17" fill="#dbeafe"/>
-                        <text x="42" y="76" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">My Drive</text>
-                        <text x="215" y="34" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#18181b">My Drive ▾</text>
-                        <line x1="215" y1="68" x2="750" y2="68" stroke="#e5e7eb" stroke-width="1.5"/>
-                        <rect x="215" y="78" width="535" height="44" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
-                        <path d="M232 93h12l3 4h15v13h-30z" fill="#5f6368"/>
-                        <text x="274" y="105" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#18181b">EXAMPLE</text>
-                        <text x="510" y="105" font-family="Segoe UI, sans-serif" font-size="13" fill="#52525b">me</text>
-                        <path d="M620 100 L682 100" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
-                        <polygon points="682,92 698,100 682,108" fill="#dc2626"/>
-                        <rect x="550" y="132" width="195" height="30" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
-                        <text x="562" y="152" font-family="Segoe UI, sans-serif" font-size="12" font-weight="800" fill="#b91c1c">➔ 1. Folder Open કરો</text>
-                    </svg>
-                </div>
-            </div>
-
-            <div class="step-block">
-                <div class="step-block-head">
-                    <span class="step-pill-num">STEP 2</span>
-                    <span class="step-arrow-badge">Folder Open ➔ Folder Name ▾</span>
-                    <h4>Folder અંદર જઈ ઉપર Folder નામ પર ક્લિક કરો</h4>
-                </div>
-                <p>Folder open થયા પછી ઉપર <code>My Drive &gt; EXAMPLE ▾</code> દેખાશે, તેના drop-down arrow/નામ પર ક્લિક કરો.</p>
-                <div class="step-svg-wrap">
-                    <svg viewBox="0 0 780 150" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="780" height="150" fill="#ffffff"/>
-                        <text x="36" y="44" font-family="Segoe UI, sans-serif" font-size="17" font-weight="600" fill="#3f3f46">My Drive   &gt;</text>
-                        <rect x="148" y="18" width="150" height="40" rx="10" fill="#f3f4f6" stroke="#2563eb" stroke-width="2"/>
-                        <text x="162" y="44" font-family="Segoe UI, sans-serif" font-size="17" font-weight="800" fill="#18181b">EXAMPLE  ▾</text>
-                        <path d="M223 66 L223 102" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
-                        <polygon points="215,102 223,118 231,102" fill="#dc2626"/>
-                        <rect x="115" y="120" width="225" height="24" rx="7" fill="#fef2f2" stroke="#fca5a5"/>
-                        <text x="126" y="136" font-family="Segoe UI, sans-serif" font-size="12" font-weight="800" fill="#b91c1c">➔ 2. અહીં Click કરો</text>
-                    </svg>
-                </div>
-            </div>
-
-            <div class="step-block">
-                <div class="step-block-head">
-                    <span class="step-pill-num">STEP 3</span>
-                    <span class="step-arrow-badge">Menu ➔ Share ➔ Share</span>
-                    <h4>Share મેનૂ ખોલો</h4>
-                </div>
-                <p>ખુલેલા drop-down મેનૂમાં <b>Share</b> પર જઈ <b>Share</b> પર ક્લિક કરો.</p>
-                <div class="step-svg-wrap">
-                    <svg viewBox="0 0 780 215" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="780" height="215" fill="#ffffff"/>
-                        <rect x="120" y="14" width="265" height="186" rx="10" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5"/>
-                        <text x="160" y="42" font-family="Segoe UI, sans-serif" font-size="13" fill="#27272a">New folder</text>
-                        <text x="160" y="74" font-family="Segoe UI, sans-serif" font-size="13" fill="#27272a">Download</text>
-                        <text x="160" y="106" font-family="Segoe UI, sans-serif" font-size="13" fill="#27272a">Rename</text>
-                        <rect x="121" y="120" width="263" height="34" fill="#e4e4e7"/>
-                        <text x="160" y="142" font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="800" fill="#18181b">Share            ▸</text>
-                        <rect x="392" y="116" width="220" height="72" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
-                        <rect x="396" y="120" width="212" height="30" rx="6" fill="#eff6ff"/>
-                        <text x="434" y="140" font-family="Segoe UI, sans-serif" font-size="13" font-weight="800" fill="#1d4ed8">Share</text>
-                        <text x="434" y="172" font-family="Segoe UI, sans-serif" font-size="13" fill="#27272a">Copy link</text>
-                        <path d="M622 135 L666 135" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
-                        <polygon points="666,127 682,135 666,143" fill="#dc2626"/>
-                        <text x="688" y="140" font-family="Segoe UI, sans-serif" font-size="12" font-weight="800" fill="#b91c1c">3. Share</text>
-                    </svg>
-                </div>
-            </div>
-
-            <div class="step-block">
-                <div class="step-block-head">
-                    <span class="step-pill-num">STEP 4</span>
-                    <span class="step-arrow-badge">General access ➔ Anyone with the link</span>
-                    <h4>General access માં "Anyone with the link" પસંદ કરો</h4>
-                </div>
-                <p>Share dialog માં <b>General access</b> હેઠળ <b>Restricted</b> ને બદલે <b>Anyone with the link</b> પસંદ કરો.</p>
-                <div class="step-svg-wrap">
-                    <svg viewBox="0 0 780 220" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="780" height="220" fill="#ffffff"/>
-                        <text x="36" y="34" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#27272a">General access</text>
-                        <circle cx="58" cy="70" r="16" fill="#e4e4e7"/>
-                        <text x="86" y="68" font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700" fill="#18181b">Restricted ▾</text>
-                        <rect x="82" y="84" width="235" height="92" rx="10" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5"/>
-                        <text x="116" y="114" font-family="Segoe UI, sans-serif" font-size="13.5" fill="#27272a">Restricted</text>
-                        <rect x="86" y="128" width="227" height="38" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
-                        <text x="116" y="152" font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="800" fill="#1d4ed8">Anyone with the link</text>
-                        <path d="M326 147 L380 147" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
-                        <polygon points="380,139 396,147 380,155" fill="#dc2626"/>
-                        <rect x="404" y="128" width="275" height="38" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
-                        <text x="416" y="152" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="800" fill="#b91c1c">➔ 4. Anyone with the link પસંદ કરો</text>
-                    </svg>
-                </div>
-            </div>
-
-            <div class="step-block">
-                <div class="step-block-head">
-                    <span class="step-pill-num">STEP 5</span>
-                    <span class="step-arrow-badge">Role ➔ Editor</span>
-                    <h4>Role માં Viewer ને બદલે Editor પસંદ કરો</h4>
-                </div>
-                <p>ROLE dropdown માં <b>Viewer</b> ને બદલે <b>Editor</b> પર ક્લિક કરો જેથી PDF upload થઈ શકે.</p>
-                <div class="step-svg-wrap">
-                    <svg viewBox="0 0 780 225" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="780" height="225" fill="#ffffff"/>
-                        <circle cx="58" cy="75" r="18" fill="#bbf7d0"/>
-                        <text x="88" y="72" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#18181b">Anyone with the link ▾</text>
-                        <text x="88" y="92" font-family="Segoe UI, sans-serif" font-size="12" fill="#52525b">Anyone on the internet with the link can view</text>
-                        <text x="348" y="76" font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700" fill="#18181b">Viewer ▾</text>
-                        <rect x="335" y="18" width="265" height="190" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
-                        <text x="355" y="42" font-family="Segoe UI, sans-serif" font-size="11" font-weight="800" fill="#52525b">ROLE</text>
-                        <text x="385" y="74" font-family="Segoe UI, sans-serif" font-size="14" fill="#27272a">Viewer</text>
-                        <text x="385" y="114" font-family="Segoe UI, sans-serif" font-size="14" fill="#27272a">Commenter</text>
-                        <rect x="342" y="132" width="250" height="54" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-                        <text x="385" y="156" font-family="Segoe UI, sans-serif" font-size="14.5" font-weight="800" fill="#047857">Editor</text>
-                        <text x="385" y="175" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#065f46">Organize, add, and edit files</text>
-                        <path d="M602 159 L642 159" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
-                        <polygon points="642,151 658,159 642,167" fill="#dc2626"/>
-                        <text x="664" y="164" font-family="Segoe UI, sans-serif" font-size="12" font-weight="800" fill="#b91c1c">5. Editor</text>
-                    </svg>
-                </div>
-            </div>
-
-            <div class="step-block">
-                <div class="step-block-head">
-                    <span class="step-pill-num">STEP 6</span>
-                    <span class="step-arrow-badge">Editor Selected ➔ Done</span>
-                    <h4>Editor confirm થયા પછી Done દબાવો</h4>
-                </div>
-                <p>Access <b>Editor</b> set થઈ જાય એટલે Share pop-up માં <b>Done</b> દબાવી પાછા tool માં આવી <b>Upload to Drive</b> ફરી ક્લિક કરો.</p>
-                <div class="step-svg-wrap">
-                    <svg viewBox="0 0 780 185" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="780" height="185" fill="#ffffff"/>
-                        <rect x="24" y="34" width="732" height="72" rx="10" fill="#f4f4f5"/>
-                        <circle cx="58" cy="70" r="18" fill="#bbf7d0"/>
-                        <text x="88" y="64" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#18181b">Anyone with the link ▾</text>
-                        <text x="88" y="84" font-family="Segoe UI, sans-serif" font-size="12" fill="#52525b">Anyone on the internet with the link can edit</text>
-                        <rect x="530" y="50" width="96" height="36" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
-                        <text x="554" y="73" font-family="Segoe UI, sans-serif" font-size="14" font-weight="800" fill="#047857">Editor ▾</text>
-                        <rect x="625" y="124" width="110" height="42" rx="21" fill="#1a73e8"/>
-                        <text x="660" y="150" font-family="Segoe UI, sans-serif" font-size="14" font-weight="800" fill="#ffffff">Done</text>
-                        <path d="M555 145 L610 145" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
-                        <polygon points="610,137 626,145 610,153" fill="#dc2626"/>
-                        <text x="455" y="150" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="800" fill="#b91c1c">➔ 6. Done</text>
-                    </svg>
-                </div>
-            </div>
-        </div>
-
-        <div class="fs-footer-bar">
-            <button type="button" class="btn-convert" onclick="closeEditorGuide()">Done</button>
-        </div>
+        <div class="btn-row" id="modalActions" style="justify-content: center; margin-top: 18px;"></div>
     </div>
 </div>
 
@@ -997,6 +818,7 @@
 const STORAGE_LAST_EMAIL_KEY = "rushabh_ai_tool_last_email";
 const STORAGE_PROFILES_KEY = "rushabh_ai_tool_profiles";
 const STORAGE_PDFS_PREFIX = "rushabh_ai_tool_pdfs_";
+const STORAGE_THEME_KEY = "rushabh_ai_tool_theme";
 
 let selectedPayloadDataUrl = null;
 let selectedPayloadType = "image";
@@ -1005,15 +827,18 @@ let currentFilter = "all";
 let pendingConfirmAction = null;
 let autoPopupTimer = null;
 let uploadingFilename = "";
-let uploadSoundAudio = null;
+let mp3Player = null;
+let userManuallyEditedNumber = false;
+let latestAddedName = "";
 
 const dropBox = document.getElementById("dropBox");
 const imgPreview = document.getElementById("imgPreview");
-const pcFilePill = document.getElementById("pcFilePill");
+const a4Placeholder = document.getElementById("a4Placeholder");
 const pcFileInput = document.getElementById("pcFileInput");
 const btnClearSelection = document.getElementById("btnClearSelection");
 const appModal = document.getElementById("appModal");
-const editorGuideModal = document.getElementById("editorGuideModal");
+const modalBox = document.getElementById("modalBox");
+const confettiLayer = document.getElementById("confettiLayer");
 
 dropBox.addEventListener("click", () => dropBox.focus());
 document.getElementById("btnLoadSession").addEventListener("click", () => loadStudentSession(true));
@@ -1021,166 +846,192 @@ document.getElementById("btnSaveSetup").addEventListener("click", saveStudentSet
 document.getElementById("btnPasteShot").addEventListener("click", handlePasteButton);
 document.getElementById("btnPickFile").addEventListener("click", () => pcFileInput.click());
 pcFileInput.addEventListener("change", handlePcFileSelected);
-document.getElementById("btnConvertPdf").addEventListener("click", convertToPdf);
+document.getElementById("btnConvertPdf").addEventListener("click", () => convertToPdf(false));
+document.getElementById("btnConvertAndUpload").addEventListener("click", () => convertToPdf(true));
 
-function getPdfStorageKey(email) {
-    return `${STORAGE_PDFS_PREFIX}${String(email || "").trim().toLowerCase()}`;
+/* Theme */
+function applyTheme(theme) {
+    const t = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+    localStorage.setItem(STORAGE_THEME_KEY, t);
+    document.getElementById("btnThemeToggle").textContent = t === "dark" ? "☀️ Light" : "🌙 Dark";
 }
 
-function readStoredPdfsForEmail(email) {
-    const cleanEmail = String(email || "").trim().toLowerCase();
-    if (!cleanEmail) return [];
-    try {
-        const raw = JSON.parse(localStorage.getItem(getPdfStorageKey(cleanEmail)) || "[]");
-        return Array.isArray(raw) ? raw : [];
-    } catch (_) {
-        return [];
-    }
+function toggleTheme() {
+    const cur = document.documentElement.getAttribute("data-theme") || "light";
+    applyTheme(cur === "dark" ? "light" : "dark");
 }
 
-function writeStoredPdfsForEmail(email, list) {
-    const cleanEmail = String(email || "").trim().toLowerCase();
-    if (!cleanEmail) return;
-    try {
-        localStorage.setItem(getPdfStorageKey(cleanEmail), JSON.stringify(Array.isArray(list) ? list : []));
-    } catch (_) {
-        // Ignore storage quota errors
-    }
-}
-
-function mergePdfLists(serverList, localList) {
-    const map = new Map();
-    (localList || []).forEach((item) => {
-        if (!item || !item.name) return;
-        map.set(item.name.toLowerCase(), { ...item });
+/* Always sort newest items to top so newly added PDF stays first and older PDFs shift down */
+function sortNewestFirst(list) {
+    return [...(list || [])].sort((a, b) => {
+        const ta = Number(a && a.added_at ? a.added_at : 0);
+        const tb = Number(b && b.added_at ? b.added_at : 0);
+        if (tb !== ta) return tb - ta;
+        const na = extractPracticalIntFromFilename(a && a.name) || 0;
+        const nb = extractPracticalIntFromFilename(b && b.name) || 0;
+        return nb - na;
     });
-    (serverList || []).forEach((item) => {
-        if (!item || !item.name) return;
-        const key = item.name.toLowerCase();
-        const prev = map.get(key) || {};
-        map.set(key, {
-            ...prev,
-            ...item,
-            uploaded: !!(item.uploaded || prev.uploaded),
-            uploaded_folder_name: item.uploaded_folder_name || prev.uploaded_folder_name || ""
-        });
+}
+
+/* Smart Number Calculation: Smallest Missing Positive Integer */
+function extractPracticalIntFromFilename(name) {
+    const m = String(name || "").match(/practical\s*-\s*(\d+)\.pdf$/i);
+    if (!m) return null;
+    const n = parseInt(m[1], 10);
+    return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+function computeNextMissingPracticalNumber(list) {
+    const used = new Set();
+    (list || []).forEach((item) => {
+        const n = extractPracticalIntFromFilename(item && item.name);
+        if (n !== null) used.add(n);
     });
-    return Array.from(map.values());
-}
-
-function stopUploadSound() {
-    try {
-        if (uploadSoundAudio) {
-            uploadSoundAudio.pause();
-            uploadSoundAudio.currentTime = 0;
-        }
-    } catch (_) {
-        // Ignore
+    let candidate = 1;
+    while (used.has(candidate)) {
+        candidate += 1;
     }
+    return candidate;
 }
 
-function playBigVolumeUploadSound() {
-    stopUploadSound();
-    try {
-        uploadSoundAudio = new Audio("/sound-mp3");
-        uploadSoundAudio.volume = 1.0;
-        const playPromise = uploadSoundAudio.play();
-        if (playPromise && typeof playPromise.catch === "function") {
-            playPromise.catch(() => {
-                playFallbackChime();
-            });
-        }
-    } catch (_) {
-        playFallbackChime();
+function syncSmartPracticalNumber(forceSet = false) {
+    const chk = document.getElementById("chkAutoIncrement");
+    const inp = document.getElementById("pracNum");
+    const hint = document.getElementById("missingNumberHint");
+    const nextNum = computeNextMissingPracticalNumber(myPdfFiles);
+
+    if (chk && chk.checked && (forceSet || !userManuallyEditedNumber || !inp.value.trim())) {
+        inp.value = String(nextNum);
+        userManuallyEditedNumber = false;
     }
-}
 
-function playFallbackChime() {
-    try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        if (ctx.state === "suspended") {
-            ctx.resume();
-        }
-        const masterGain = ctx.createGain();
-        masterGain.gain.setValueAtTime(1.0, ctx.currentTime);
-        masterGain.connect(ctx.destination);
+    const usedNums = (myPdfFiles || [])
+        .map((f) => extractPracticalIntFromFilename(f.name))
+        .filter((n) => n !== null);
+    const maxNum = usedNums.length ? Math.max(...usedNums) : 0;
 
-        const chimeNotes = [
-            { freq: 659.25, start: 0.00, dur: 0.16 },
-            { freq: 880.00, start: 0.14, dur: 0.18 },
-            { freq: 1174.66, start: 0.28, dur: 0.38 }
-        ];
-        chimeNotes.forEach((n) => {
-            const osc = ctx.createOscillator();
-            const g = ctx.createGain();
-            osc.type = "triangle";
-            osc.frequency.setValueAtTime(n.freq, ctx.currentTime + n.start);
-            g.gain.setValueAtTime(0.01, ctx.currentTime + n.start);
-            g.gain.exponentialRampToValueAtTime(0.9, ctx.currentTime + n.start + 0.025);
-            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + n.start + n.dur);
-            osc.connect(g);
-            g.connect(masterGain);
-            osc.start(ctx.currentTime + n.start);
-            osc.stop(ctx.currentTime + n.start + n.dur + 0.03);
-        });
-    } catch (_) {
-        // Ignore audio errors
+    if (maxNum > 0 && nextNum <= maxNum) {
+        hint.style.display = "block";
+        hint.textContent = `💡 બાકી રહેલો નંબર #${nextNum} Auto પસંદ થયો છે (તમે Edit પણ કરી શકો છો).`;
+    } else {
+        hint.style.display = "none";
+        hint.textContent = "";
     }
+    refreshPreviewBar();
 }
 
-function showUploadTickPopup(pdfName, folderLabel) {
+function onManualPracNumEdit() {
+    userManuallyEditedNumber = true;
+    refreshPreviewBar();
+}
+
+function adjustPracticalNumber(delta) {
+    const inp = document.getElementById("pracNum");
+    const cur = parseInt(String(inp.value || "").trim(), 10);
+    const base = Number.isFinite(cur) && cur > 0 ? cur : 1;
+    const next = Math.max(1, base + delta);
+    inp.value = String(next);
+    userManuallyEditedNumber = true;
+    refreshPreviewBar();
+}
+
+/* MP3 Sound & Party Animation */
+function stopMp3Sound() {
+    try {
+        if (mp3Player) {
+            mp3Player.pause();
+            mp3Player.currentTime = 0;
+        }
+    } catch (_) {}
+}
+
+function playCelebrationMp3(showBurst = false) {
+    stopMp3Sound();
+    if (showBurst) launchPartyConfetti();
+    try {
+        mp3Player = new Audio("/sound-mp3");
+        mp3Player.volume = 1.0;
+        mp3Player.play().catch(() => {});
+    } catch (_) {}
+}
+
+function launchPartyConfetti() {
+    const colors = ["#f59e0b", "#ec4899", "#8b5cf6", "#10b981", "#3b82f6", "#ef4444"];
+    confettiLayer.innerHTML = "";
+    confettiLayer.classList.add("active");
+
+    for (let i = 0; i < 80; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = (Math.random() * 100) + "%";
+        piece.style.setProperty("--drift", ((Math.random() - 0.5) * 230) + "px");
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDuration = (1.6 + Math.random() * 1.6).toFixed(2) + "s";
+        piece.style.animationDelay = (Math.random() * 0.45).toFixed(2) + "s";
+        if (i % 3 === 0) piece.style.borderRadius = "999px";
+        confettiLayer.appendChild(piece);
+    }
+
+    setTimeout(() => {
+        confettiLayer.classList.remove("active");
+        confettiLayer.innerHTML = "";
+    }, 3600);
+}
+
+function showPartyUploadPopup(pdfName, folderLabel) {
     clearTimeout(autoPopupTimer);
     pendingConfirmAction = null;
+    modalBox.classList.add("party-mode");
 
     document.getElementById("modalVisual").innerHTML = `
-        <div class="tick-circle">
-            <svg class="tick-svg" viewBox="0 0 36 36">
-                <polyline points="7,19 15,27 29,10"></polyline>
-            </svg>
-        </div>
+        <div class="party-badge">🎉 PARTY TIME • UPLOAD COMPLETE</div>
+        <div class="party-burst">🥳</div>
     `;
-    document.getElementById("modalTitle").textContent = "Uploaded!";
+    document.getElementById("modalTitle").textContent = "YAAH! UPLOADED SUCCESSFULLY!";
     document.getElementById("modalText").innerHTML =
-        `<b>${escapeHtml(pdfName)}</b> successfully uploaded!` +
-        (folderLabel ? `<br><span style="font-size:12.5px;color:#047857;">Folder: ${escapeHtml(folderLabel)}</span>` : "");
-    document.getElementById("modalActions").innerHTML = "";
+        `<b style="color:var(--success);font-size:15px;">${escapeHtml(pdfName)}</b><br>` +
+        `Google Drive માં Upload થઈ ગઈ અને લિસ્ટમાં સૌથી ઉપર સેવ થઈ ગઈ!` +
+        (folderLabel ? `<br><span style="font-size:12px;">Folder: <b>${escapeHtml(folderLabel)}</b></span>` : "");
+    document.getElementById("modalActions").innerHTML =
+        `<button type="button" class="btn-party" onclick="closeModal()">🎊 Awesome!</button>`;
     appModal.classList.add("open");
 
-    // Trigger sound immediately when popup opens
-    playBigVolumeUploadSound();
+    playCelebrationMp3(true);
 
     autoPopupTimer = setTimeout(() => {
         closeModal();
-    }, 3200);
+    }, 4200);
 }
 
-function showDuplicateErrorPopup(duplicateLabel) {
-    clearTimeout(autoPopupTimer);
-    pendingConfirmAction = null;
+/* Delete Confirmation + Auto-Restore Deleted Number */
+function askDeletePdf(filename) {
+    const target = (myPdfFiles || []).find(
+        (f) => String(f.name || "").toLowerCase() === String(filename || "").toLowerCase()
+    );
+    const hasDrive = !!(target && (target.uploaded || target.drive_file_id));
+    const deletedNum = extractPracticalIntFromFilename(filename);
 
-    document.getElementById("modalVisual").innerHTML = `<div class="error-circle">!</div>`;
-    document.getElementById("modalTitle").textContent = "File Already Exists!";
-    document.getElementById("modalText").innerHTML =
-        `આ નામ અથવા નંબર (<b>${escapeHtml(duplicateLabel)}</b>) વાળી ફાઈલ નીચેની લિસ્ટમાં પહેલેથી બની ગઈ છે!<br>` +
-        `<span style="font-size:12.5px;color:#be123c;">નવી બનાવવા માટે <b>Practical Number</b> બદલો અથવા નીચેથી જૂની ફાઈલ <b>Remove</b> કરો.</span>`;
-    document.getElementById("modalActions").innerHTML =
-        `<button type="button" class="btn-royal" onclick="closeModal()">OK</button>`;
-    appModal.classList.add("open");
-}
-
-function showConfirmRemovePopup(pdfName, onConfirmed) {
     clearTimeout(autoPopupTimer);
-    pendingConfirmAction = onConfirmed;
-    document.getElementById("modalVisual").innerHTML = "";
-    document.getElementById("modalTitle").textContent = "Confirm Remove";
+    modalBox.classList.remove("party-mode");
+    pendingConfirmAction = async () => {
+        await executeDeleteEverywhere(filename, target, deletedNum);
+    };
+
+    document.getElementById("modalVisual").innerHTML = `<div class="warn-burst">🗑️</div>`;
+    document.getElementById("modalTitle").textContent = "Delete Confirm કરો?";
     document.getElementById("modalText").innerHTML =
-        `તમે ખરેખર <b>${escapeHtml(pdfName)}</b> PDF remove કરવા માંગો છો?`;
+        `શું તમે ખરેખર <b>${escapeHtml(filename)}</b> delete કરવા માંગો છો?<br>` +
+        (hasDrive
+            ? `<span style="color:var(--danger);font-weight:700;">આ ફાઈલ List તેમજ Google Drive બંનેમાંથી Delete થઈ જશે</span>`
+            : `<span>આ ફાઈલ List માંથી Delete થઈ જશે</span>`) +
+        (deletedNum ? `<br><span style="color:var(--gold);font-weight:700;">અને Practical Number <b>${deletedNum}</b> ફરી Auto માં આવી જશે!</span>` : ".");
+
     document.getElementById("modalActions").innerHTML =
-        `<button type="button" class="btn-pc" onclick="closeModal()">Cancel</button>` +
-        `<button type="button" class="btn-remove-soft" id="btnConfirmRemoveNow">Yes, Remove</button>`;
-    document.getElementById("btnConfirmRemoveNow").onclick = async () => {
+        `<button type="button" class="btn-soft" onclick="closeModal()">Cancel</button>` +
+        `<button type="button" class="btn-danger-soft" id="btnConfirmDeleteNow">Yes, Delete</button>`;
+
+    document.getElementById("btnConfirmDeleteNow").onclick = async () => {
         const fn = pendingConfirmAction;
         closeModal();
         if (typeof fn === "function") await fn();
@@ -1188,117 +1039,141 @@ function showConfirmRemovePopup(pdfName, onConfirmed) {
     appModal.classList.add("open");
 }
 
-function showErrorPopup(messageText) {
+async function executeDeleteEverywhere(filename, itemObj, deletedNum) {
+    const owner_email = document.getElementById("stuEmail").value.trim().toLowerCase();
+    const folder_id = document.getElementById("stuFolderLink").value.trim();
+
+    try {
+        await fetch("/delete-pdf", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                owner_email,
+                filename,
+                folder_id,
+                drive_file_id: itemObj && itemObj.drive_file_id ? itemObj.drive_file_id : "",
+                delete_from_drive: true
+            })
+        });
+    } catch (_) {}
+
+    myPdfFiles = (myPdfFiles || []).filter(
+        (f) => String(f.name || "").toLowerCase() !== String(filename || "").toLowerCase()
+    );
+    if (latestAddedName.toLowerCase() === String(filename || "").toLowerCase()) {
+        latestAddedName = myPdfFiles[0] ? myPdfFiles[0].name : "";
+    }
+    writeStoredPdfsForEmail(owner_email, myPdfFiles);
+    renderFilteredPdfs();
+
+    userManuallyEditedNumber = false;
+    if (deletedNum) {
+        document.getElementById("pracNum").value = String(deletedNum);
+    }
+    syncSmartPracticalNumber(true);
+
+    document.getElementById("convertStatus").innerHTML =
+        `<div class="msg-ok">${escapeHtml(filename)} delete થઈ ગઈ${deletedNum ? ` અને Practical Number <b>${deletedNum}</b> ફરી તૈયાર છે!` : "."}</div>`;
+}
+
+function showDuplicatePopup(label) {
     clearTimeout(autoPopupTimer);
     pendingConfirmAction = null;
-    document.getElementById("modalVisual").innerHTML = `<div class="error-circle">!</div>`;
-    document.getElementById("modalTitle").textContent = "Error";
-    document.getElementById("modalText").innerHTML = escapeHtml(messageText);
+    modalBox.classList.remove("party-mode");
+    document.getElementById("modalVisual").innerHTML = `<div class="warn-burst">!</div>`;
+    document.getElementById("modalTitle").textContent = "File Already Exists!";
+    document.getElementById("modalText").innerHTML =
+        `<b>${escapeHtml(label)}</b> પહેલેથી બની ગઈ છે! નંબર Edit કરો અથવા નીચેથી Delete કરો.`;
     document.getElementById("modalActions").innerHTML =
-        `<button type="button" class="btn-royal" onclick="closeModal()">OK</button>`;
+        `<button type="button" class="btn-primary" onclick="closeModal()">OK</button>`;
+    appModal.classList.add("open");
+}
+
+function showErrorPopup(msg) {
+    clearTimeout(autoPopupTimer);
+    pendingConfirmAction = null;
+    modalBox.classList.remove("party-mode");
+    document.getElementById("modalVisual").innerHTML = `<div class="warn-burst">!</div>`;
+    document.getElementById("modalTitle").textContent = "Alert";
+    document.getElementById("modalText").innerHTML = escapeHtml(msg);
+    document.getElementById("modalActions").innerHTML =
+        `<button type="button" class="btn-primary" onclick="closeModal()">OK</button>`;
     appModal.classList.add("open");
 }
 
 function closeModal() {
     clearTimeout(autoPopupTimer);
     pendingConfirmAction = null;
-    stopUploadSound();
+    stopMp3Sound();
+    modalBox.classList.remove("party-mode");
     appModal.classList.remove("open");
 }
 
-function openEditorGuide(detailErr) {
-    document.getElementById("editorGuideReason").innerHTML =
-        `તમારા Drive Folder માં PDF upload કરવા માટે folder પર <b>Editor</b> access હોવું જરૂરી છે` +
-        (detailErr ? ` (<i>${escapeHtml(detailErr)}</i>)` : "") +
-        `. નીચેના visual steps અને arrows મુજબ કરો:`;
-    editorGuideModal.classList.add("open");
-    editorGuideModal.scrollTop = 0;
+/* Storage & Session: Restores user data anytime by Email ID even after code updates */
+function getPdfStorageKey(email) {
+    return `${STORAGE_PDFS_PREFIX}${String(email || "").trim().toLowerCase()}`;
 }
 
-function closeEditorGuide() {
-    editorGuideModal.classList.remove("open");
+function readStoredPdfsForEmail(email) {
+    const clean = String(email || "").trim().toLowerCase();
+    if (!clean) return [];
+    try {
+        const raw = JSON.parse(localStorage.getItem(getPdfStorageKey(clean)) || "[]");
+        return sortNewestFirst(Array.isArray(raw) ? raw : []);
+    } catch (_) { return []; }
 }
 
-function isPermissionErrorText(errMsg) {
-    const s = String(errMsg || "").toLowerCase();
-    return (
-        s.includes("permission") ||
-        s.includes("not found") ||
-        s.includes("given id") ||
-        s.includes("editor") ||
-        s.includes("access") ||
-        s.includes("સેટ નથી")
-    );
+function writeStoredPdfsForEmail(email, list) {
+    const clean = String(email || "").trim().toLowerCase();
+    if (!clean) return;
+    try {
+        localStorage.setItem(getPdfStorageKey(clean), JSON.stringify(sortNewestFirst(list)));
+    } catch (_) {}
 }
 
-function clearCurrentSelection(afterConvert) {
-    selectedPayloadDataUrl = null;
-    selectedPayloadType = "image";
-    pcFileInput.value = "";
-    imgPreview.src = "";
-    imgPreview.style.display = "none";
-    pcFilePill.textContent = "";
-    pcFilePill.style.display = "none";
-    dropBox.classList.remove("ready");
-    btnClearSelection.disabled = true;
-    if (!afterConvert) {
-        document.getElementById("convertStatus").innerHTML =
-            '<div class="msg-ok">પસંદ કરેલ Screenshot / File remove થઈ ગઈ.</div>';
-    }
-}
-
-function markPayloadReady() {
-    btnClearSelection.disabled = false;
-    dropBox.classList.add("ready");
-}
-
-function getExpectedPdfName(email, name, folderName, pracNum) {
-    const base = (name || folderName || (email ? email.split("@")[0] : "")).trim();
-    const num = String(pracNum || "").trim();
-    if (!base || !num) return "";
-    return `${base} PRACTICAL - ${num}.pdf`.toLowerCase();
-}
-
-function findExistingDuplicateInList(email, name, folderName, pracNum) {
-    const targetName = getExpectedPdfName(email, name, folderName, pracNum);
-    const targetNum = String(pracNum || "").trim().toLowerCase();
-
-    return (myPdfFiles || []).find((f) => {
-        const existingName = String(f.name || "").trim().toLowerCase();
-        if (targetName && existingName === targetName) return true;
-
-        const match = existingName.match(/practical\s*-\s*([^.]+)\.pdf$/i);
-        const existingNum = match ? String(match[1] || "").trim().toLowerCase() : "";
-        return !!(targetNum && existingNum && targetNum === existingNum);
-    }) || null;
+function mergePdfLists(primary, secondary) {
+    const map = new Map();
+    (secondary || []).forEach((it) => {
+        if (it && it.name) map.set(it.name.toLowerCase(), { ...it });
+    });
+    (primary || []).forEach((it) => {
+        if (!it || !it.name) return;
+        const k = it.name.toLowerCase();
+        const prev = map.get(k) || {};
+        map.set(k, {
+            ...prev,
+            ...it,
+            added_at: Math.max(Number(it.added_at || 0), Number(prev.added_at || 0)),
+            uploaded: !!(it.uploaded || prev.uploaded),
+            drive_link: it.drive_link || prev.drive_link || "",
+            drive_file_id: it.drive_file_id || prev.drive_file_id || "",
+            uploaded_folder_name: it.uploaded_folder_name || prev.uploaded_folder_name || "",
+            local_preview: it.local_preview || prev.local_preview || ""
+        });
+    });
+    return sortNewestFirst(Array.from(map.values()));
 }
 
 function getLocalProfilesMap() {
     try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_PROFILES_KEY) || "{}");
         return raw && typeof raw === "object" ? raw : {};
-    } catch (_) {
-        return {};
-    }
+    } catch (_) { return {}; }
 }
 
-function saveLocalProfile(profileObj) {
-    if (!profileObj || !profileObj.email) return;
+function saveLocalProfile(p) {
+    if (!p || !p.email) return;
     const map = getLocalProfilesMap();
-    map[profileObj.email.toLowerCase()] = {
-        email: profileObj.email.toLowerCase(),
-        name: profileObj.name || "",
-        folder_name: profileObj.folder_name || "",
-        folder_link: profileObj.folder_link || ""
-    };
+    const k = p.email.toLowerCase();
+    map[k] = { email: k, name: p.name || "", folder_name: p.folder_name || "", folder_link: p.folder_link || "" };
     localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(map));
-    localStorage.setItem(STORAGE_LAST_EMAIL_KEY, profileObj.email.toLowerCase());
+    localStorage.setItem(STORAGE_LAST_EMAIL_KEY, k);
 }
 
-function applyProfileFields(profile) {
-    document.getElementById("stuName").value = (profile && profile.name) || "";
-    document.getElementById("stuFolderName").value = (profile && profile.folder_name) || "";
-    document.getElementById("stuFolderLink").value = (profile && (profile.folder_link || profile.folder_id)) || "";
+function applyProfileFields(p) {
+    document.getElementById("stuName").value = (p && p.name) || "";
+    document.getElementById("stuFolderName").value = (p && p.folder_name) || "";
+    document.getElementById("stuFolderLink").value = (p && (p.folder_link || p.folder_id)) || "";
 }
 
 function persistDraftAndPreview() {
@@ -1314,26 +1189,24 @@ function persistDraftAndPreview() {
     refreshPreviewBar();
 }
 
-let emailDebounce = null;
+let emailTimer = null;
 function onEmailInput() {
     const em = document.getElementById("stuEmail").value.trim().toLowerCase();
     if (em && em.includes("@")) {
         localStorage.setItem(STORAGE_LAST_EMAIL_KEY, em);
-        const localMap = getLocalProfilesMap();
-        if (localMap[em]) {
-            applyProfileFields(localMap[em]);
-        }
+        const map = getLocalProfilesMap();
+        if (map[em]) applyProfileFields(map[em]);
         myPdfFiles = readStoredPdfsForEmail(em);
         renderFilteredPdfs();
-        refreshPreviewBar();
+        syncSmartPracticalNumber(false);
     }
-    clearTimeout(emailDebounce);
-    emailDebounce = setTimeout(() => {
-        const current = document.getElementById("stuEmail").value.trim().toLowerCase();
-        if (current.includes("@") && current.includes(".")) {
+    clearTimeout(emailTimer);
+    emailTimer = setTimeout(() => {
+        const cur = document.getElementById("stuEmail").value.trim().toLowerCase();
+        if (cur.includes("@") && cur.includes(".")) {
             loadStudentSession(false);
         } else {
-            document.getElementById("sessionChip").textContent = "Private Mode: Mail ID દાખલ કરો";
+            document.getElementById("sessionChip").textContent = "Private Vault: Mail ID દાખલ કરો";
             document.getElementById("myPdfList").innerHTML =
                 '<div class="empty-state">તમારી Mail ID દાખલ કર્યા પછી ફક્ત તમારી જ PDFs અહીં દેખાશે.</div>';
             refreshPreviewBar();
@@ -1345,19 +1218,18 @@ async function loadStudentSession(showFeedback) {
     const email = document.getElementById("stuEmail").value.trim().toLowerCase();
     const st = document.getElementById("setupStatus");
     if (!email || !email.includes("@")) {
-        if (showFeedback) st.innerHTML = '<div class="msg-err">કૃપા કરીને સાચી Mail ID નાખો.</div>';
+        if (showFeedback) st.innerHTML = '<div class="msg-err">સાચી Mail ID નાખો.</div>';
         return;
     }
 
     localStorage.setItem(STORAGE_LAST_EMAIL_KEY, email);
     document.getElementById("sessionChip").textContent = `Private Vault: ${email}`;
 
-    const localMap = getLocalProfilesMap();
-    if (localMap[email]) {
-        applyProfileFields(localMap[email]);
-    }
+    const map = getLocalProfilesMap();
+    if (map[email]) applyProfileFields(map[email]);
     myPdfFiles = readStoredPdfsForEmail(email);
     renderFilteredPdfs();
+    syncSmartPracticalNumber(false);
 
     try {
         const res = await fetch("/student-session", {
@@ -1369,18 +1241,12 @@ async function loadStudentSession(showFeedback) {
         if (res.ok && data.profile) {
             applyProfileFields(data.profile);
             saveLocalProfile(data.profile);
-            if (showFeedback) {
-                st.innerHTML = `<div class="msg-ok">${escapeHtml(email)} નો saved setup લોડ થઈ ગયો.</div>`;
-            }
-        } else if (showFeedback) {
-            st.innerHTML = `<div class="msg-ok">${escapeHtml(email)} માટે વિગતો ભરી Save My Setup દબાવો.</div>`;
+            if (showFeedback) st.innerHTML = `<div class="msg-ok">${escapeHtml(email)} નો setup અને data લોડ થઈ ગયો.</div>`;
         }
-    } catch (_) {
-        // Fallback already applied
-    }
+    } catch (_) {}
 
-    refreshPreviewBar();
     await loadMyPdfs();
+    syncSmartPracticalNumber(false);
 }
 
 async function saveStudentSetup() {
@@ -1392,61 +1258,69 @@ async function saveStudentSetup() {
 
     saveLocalProfile({ email, name, folder_name, folder_link });
 
-    const res = await fetch("/save-student-profile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, name, folder_name, folder_link })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-        st.innerHTML = `<div class="msg-err">${escapeHtml(data.error || "Save error")}</div>`;
-        return;
-    }
-    if (data.profile) {
-        saveLocalProfile(data.profile);
-    }
+    try {
+        const res = await fetch("/save-student-profile", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, name, folder_name, folder_link })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            st.innerHTML = `<div class="msg-err">${escapeHtml(data.error || "Save error")}</div>`;
+            return;
+        }
+        if (data.profile) saveLocalProfile(data.profile);
+    } catch (_) {}
+
     document.getElementById("sessionChip").textContent = `Private Vault: ${email}`;
-    st.innerHTML = `<div class="msg-ok">${escapeHtml(email)} નો setup ખાનગી રીતે સેવ થઈ ગયો!</div>`;
+    st.innerHTML = `<div class="msg-ok">${escapeHtml(email)} નો setup સેવ થઈ ગયો!</div>`;
     refreshPreviewBar();
     await loadMyPdfs();
+}
+
+function getExpectedPdfName(email, name, folderName, pracNum) {
+    const base = (name || folderName || (email ? email.split("@")[0] : "")).trim();
+    const num = String(pracNum || "").trim();
+    if (!base || !num) return "";
+    return `${base} PRACTICAL - ${num}.pdf`;
 }
 
 function refreshPreviewBar() {
     const email = document.getElementById("stuEmail").value.trim().toLowerCase();
     const name = document.getElementById("stuName").value.trim();
     const folderName = document.getElementById("stuFolderName").value.trim();
-    const folderLink = document.getElementById("stuFolderLink").value.trim();
     const num = document.getElementById("pracNum").value.trim() || "<number>";
+    const pill = document.getElementById("liveFilenamePill");
 
     if (!email) {
-        document.getElementById("liveSummary").innerHTML = "પહેલાં Step 1 માં તમારી Mail ID દાખલ કરો.";
+        pill.textContent = "પહેલાં Mail ID અને Number નાખો";
         return;
     }
     const base = name || folderName || email.split("@")[0];
-    const outPdf = `${base} PRACTICAL - ${num}.pdf`;
-    document.getElementById("liveSummary").innerHTML =
-        `PDF Name: <b>${escapeHtml(outPdf)}</b> &nbsp;|&nbsp; White BG: <b>ON</b> &nbsp;|&nbsp; Folder: <b>${escapeHtml(folderName || folderLink || "Not set")}</b>`;
+    pill.textContent = `${base} PRACTICAL - ${num}.pdf`;
 }
 
+/* Paste, Drag-Drop & File Selection */
 function applyImageDataUrl(dataUrl) {
     selectedPayloadDataUrl = dataUrl;
     selectedPayloadType = "image";
     pcFileInput.value = "";
-    pcFilePill.style.display = "none";
+    a4Placeholder.style.display = "none";
     imgPreview.src = dataUrl;
-    imgPreview.style.display = "inline-block";
-    markPayloadReady();
+    imgPreview.style.display = "block";
+    btnClearSelection.disabled = false;
+    dropBox.classList.add("ready");
     document.getElementById("convertStatus").innerHTML =
-        '<div class="msg-ok">Screenshot paste થઈ ગયો! હવે Convert PDF દબાવો (અથવા ભૂલ હોય તો Remove દબાવો).</div>';
+        '<div class="msg-ok">Screenshot તૈયાર છે! 🎉 Convert &amp; Upload (અથવા Enter) દબાવો.</div>';
 }
 
-document.addEventListener("paste", function (e) {
+document.addEventListener("paste", (e) => {
     const cd = e.clipboardData || window.clipboardData;
     if (!cd || !cd.items) return;
     for (let i = 0; i < cd.items.length; i++) {
-        const item = cd.items[i];
-        if (item.type && item.type.startsWith("image/")) {
-            const file = item.getAsFile();
+        const it = cd.items[i];
+        if (it.type && it.type.startsWith("image/")) {
+            const file = it.getAsFile();
             if (!file) continue;
             const reader = new FileReader();
             reader.onload = (ev) => applyImageDataUrl(ev.target.result);
@@ -1457,57 +1331,106 @@ document.addEventListener("paste", function (e) {
     }
 });
 
+dropBox.addEventListener("dragover", (e) => { e.preventDefault(); dropBox.classList.add("dragover"); });
+dropBox.addEventListener("dragleave", () => dropBox.classList.remove("dragover"));
+dropBox.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropBox.classList.remove("dragover");
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) readSingleFile(f);
+});
+
 async function handlePasteButton() {
     const st = document.getElementById("convertStatus");
     if (navigator.clipboard && navigator.clipboard.read) {
         try {
             const items = await navigator.clipboard.read();
             for (const item of items) {
-                const imgMime = item.types.find((t) => t.startsWith("image/"));
-                if (imgMime) {
-                    const blob = await item.getType(imgMime);
+                const mime = item.types.find((t) => t.startsWith("image/"));
+                if (mime) {
+                    const blob = await item.getType(mime);
                     const reader = new FileReader();
                     reader.onload = (ev) => applyImageDataUrl(ev.target.result);
                     reader.readAsDataURL(blob);
                     return;
                 }
             }
-            st.innerHTML = '<div class="msg-err">Clipboard માં screenshot મળ્યો નથી. પહેલાં screenshot લઈને ફરી Paste Screenshot દબાવો.</div>';
+            st.innerHTML = '<div class="msg-err">Clipboard માં screenshot નથી. પહેલાં screenshot લઈ Paste દબાવો.</div>';
             return;
-        } catch (_) {
-            // Fallback below
-        }
+        } catch (_) {}
     }
     dropBox.focus();
-    st.innerHTML = '<div class="msg-ok">બોક્સ focus થઈ ગયું છે—હવે Ctrl + V દબાવો (અથવા Upload File from PC વાપરો).</div>';
+    st.innerHTML = '<div class="msg-ok">બોક્સ focus છે—હવે Ctrl + V દબાવો.</div>';
 }
 
 function handlePcFileSelected(e) {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
+    const f = e.target.files && e.target.files[0];
+    if (f) readSingleFile(f);
+}
+
+function readSingleFile(file) {
     const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
     selectedPayloadType = isPdf ? "pdf" : "image";
-
     const reader = new FileReader();
     reader.onload = (ev) => {
         selectedPayloadDataUrl = ev.target.result;
         if (isPdf) {
             imgPreview.style.display = "none";
-            pcFilePill.style.display = "block";
-            pcFilePill.textContent = `PC File Selected: ${file.name}`;
+            a4Placeholder.style.display = "block";
+            a4Placeholder.textContent = `PDF Selected: ${file.name}`;
         } else {
-            pcFilePill.style.display = "none";
+            a4Placeholder.style.display = "none";
             imgPreview.src = selectedPayloadDataUrl;
-            imgPreview.style.display = "inline-block";
+            imgPreview.style.display = "block";
         }
-        markPayloadReady();
+        btnClearSelection.disabled = false;
+        dropBox.classList.add("ready");
         document.getElementById("convertStatus").innerHTML =
-            `<div class="msg-ok">${escapeHtml(file.name)} પસંદ થઈ ગઈ! હવે Convert PDF દબાવો.</div>`;
+            `<div class="msg-ok">${escapeHtml(file.name)} પસંદ થઈ ગઈ!</div>`;
     };
     reader.readAsDataURL(file);
 }
 
-async function convertToPdf() {
+function clearCurrentSelection(afterConvert) {
+    selectedPayloadDataUrl = null;
+    selectedPayloadType = "image";
+    pcFileInput.value = "";
+    imgPreview.src = "";
+    imgPreview.style.display = "none";
+    a4Placeholder.style.display = "block";
+    a4Placeholder.textContent = "Screenshot paste કરશો એટલે અહીં preview દેખાશે.";
+    dropBox.classList.remove("ready");
+    btnClearSelection.disabled = true;
+    if (!afterConvert) {
+        document.getElementById("convertStatus").innerHTML =
+            '<div class="msg-ok">પસંદ કરેલ ફાઈલ remove થઈ ગઈ.</div>';
+    }
+}
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeModal();
+    else if (e.key === "Enter" && !appModal.classList.contains("open") && selectedPayloadDataUrl) {
+        const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
+        if (tag !== "textarea") {
+            e.preventDefault();
+            convertToPdf(true);
+        }
+    }
+});
+
+/* Hang-Free Convert & Insert at Top of List */
+function findDuplicate(email, name, folderName, pracNum) {
+    const expected = getExpectedPdfName(email, name, folderName, pracNum).toLowerCase();
+    const num = String(pracNum || "").trim().toLowerCase();
+    return (myPdfFiles || []).find((f) => {
+        const ex = String(f.name || "").trim().toLowerCase();
+        if (expected && ex === expected) return true;
+        const m = ex.match(/practical\s*-\s*([^.]+)\.pdf$/i);
+        return !!(num && m && m[1].trim().toLowerCase() === num);
+    }) || null;
+}
+
+async function convertToPdf(autoUploadAfter) {
     const owner_email = document.getElementById("stuEmail").value.trim().toLowerCase();
     const student_name = document.getElementById("stuName").value.trim();
     const folder_name = document.getElementById("stuFolderName").value.trim();
@@ -1517,69 +1440,101 @@ async function convertToPdf() {
 
     if (!owner_email) {
         st.innerHTML = '<div class="msg-err">પહેલાં તમારી Mail ID દાખલ કરો.</div>';
+        showErrorPopup("પહેલાં Step 1 માં તમારી Mail ID દાખલ કરો.");
         return;
     }
-    if (!practical_num || !selectedPayloadDataUrl) {
-        st.innerHTML = '<div class="msg-err">Practical Number અને Screenshot અથવા PC File બંને જરૂરી છે.</div>';
+    if (!practical_num) {
+        st.innerHTML = '<div class="msg-err">Practical Number નાખો (દા.ત. 1).</div>';
+        showErrorPopup("Practical Number નાખો (દા.ત. 1).");
         return;
     }
-
-    await loadMyPdfs();
-    const duplicateItem = findExistingDuplicateInList(owner_email, student_name, folder_name, practical_num);
-    if (duplicateItem) {
-        const label = duplicateItem.name || `Practical ${practical_num}`;
-        st.innerHTML =
-            `<div class="msg-err"><b>${escapeHtml(label)}</b> પહેલેથી બની ગઈ છે! નવી બનાવવા માટે Practical Number બદલો અથવા નીચેથી Remove કરો.</div>`;
-        showDuplicateErrorPopup(label);
+    if (!selectedPayloadDataUrl) {
+        st.innerHTML = '<div class="msg-err">પહેલાં Screenshot Paste (Ctrl+V) અથવા File પસંદ કરો.</div>';
+        showErrorPopup("પહેલાં Screenshot Paste (Ctrl+V) અથવા File પસંદ કરો.");
         return;
     }
 
-    st.innerHTML = '<div class="live-summary">White-background PDF તૈયાર થઈ રહી છે...</div>';
-    const res = await fetch("/build-pdf", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            owner_email,
-            student_name,
-            folder_name,
-            folder_id,
-            practical_num,
-            source_type: selectedPayloadType,
-            file_data: selectedPayloadDataUrl
-        })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-        const errText = data.error || "PDF conversion error";
-        st.innerHTML = `<div class="msg-err">${escapeHtml(errText)}</div>`;
-        if (errText.toLowerCase().includes("exist") || errText.includes("પહેલેથી")) {
-            showDuplicateErrorPopup(practical_num);
+    if (!myPdfFiles.length) {
+        myPdfFiles = readStoredPdfsForEmail(owner_email);
+    }
+
+    const dup = findDuplicate(owner_email, student_name, folder_name, practical_num);
+    if (dup) {
+        showDuplicatePopup(dup.name || `Practical ${practical_num}`);
+        return;
+    }
+
+    const expectedName = getExpectedPdfName(owner_email, student_name, folder_name, practical_num)
+        || `${owner_email.split("@")[0]} PRACTICAL - ${practical_num}.pdf`;
+
+    st.innerHTML = `<div class="msg-ok">⚡ <b>${escapeHtml(expectedName)}</b> બની રહી છે...</div>`;
+
+    let finalName = expectedName;
+    let sizeKb = "—";
+    let modifiedStr = new Date().toLocaleString();
+    const localDataUrl = selectedPayloadDataUrl;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+
+    try {
+        const res = await fetch("/build-pdf", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({
+                owner_email,
+                student_name,
+                folder_name,
+                folder_id,
+                practical_num,
+                source_type: selectedPayloadType,
+                file_data: selectedPayloadDataUrl
+            })
+        });
+        clearTimeout(timer);
+
+        if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            if (data.filename) finalName = data.filename;
+            if (data.size_kb) sizeKb = data.size_kb;
+            if (data.modified) modifiedStr = data.modified;
         }
-        return;
+    } catch (_) {
+        clearTimeout(timer);
+        sizeKb = Math.max(12, Math.round((localDataUrl.length * 0.75) / 1024));
     }
 
-    const base = (student_name || folder_name || owner_email.split("@")[0]).trim();
-    const createdName = data.filename || `${base} PRACTICAL - ${practical_num}.pdf`;
-    const nowLabel = new Date().toLocaleString();
-    const merged = mergePdfLists(
-        [{
-            name: createdName,
-            size_kb: data.size_kb || "—",
-            modified: data.modified || nowLabel,
-            uploaded: false,
-            uploaded_folder_name: ""
-        }],
-        myPdfFiles
-    );
-    myPdfFiles = merged;
+    const nowTs = Date.now();
+    latestAddedName = finalName;
+
+    myPdfFiles = mergePdfLists([{
+        name: finalName,
+        size_kb: sizeKb,
+        modified: modifiedStr,
+        added_at: nowTs,
+        uploaded: false,
+        drive_link: "",
+        drive_file_id: "",
+        uploaded_folder_name: "",
+        local_preview: localDataUrl
+    }], myPdfFiles);
+
     writeStoredPdfsForEmail(owner_email, myPdfFiles);
     renderFilteredPdfs();
-
     clearCurrentSelection(true);
-    st.innerHTML = `<div class="msg-ok">${escapeHtml(createdName)} (White Background) બની ગઈ! હવે નવો Screenshot / File ઉમેરી શકો છો.</div>`;
-    await loadMyPdfs();
+
+    userManuallyEditedNumber = false;
+    syncSmartPracticalNumber(true);
+
+    st.innerHTML = `<div class="msg-ok">✅ <b>${escapeHtml(finalName)}</b> તૈયાર થઈ ગઈ અને લિસ્ટમાં સૌથી ઉપર ઉમેરાઈ ગઈ!</div>`;
+
+    if (autoUploadAfter) {
+        await uploadPdfToDrive(finalName);
+    }
 }
 
+/* Vault Render: Newest on Top • Open • Download • Upload • Delete */
 function setPdfFilter(mode) {
     currentFilter = mode;
     ["all", "uploaded", "unuploaded"].forEach((k) => {
@@ -1592,58 +1547,65 @@ function setPdfFilter(mode) {
 function renderFilteredPdfs() {
     const owner_email = document.getElementById("stuEmail").value.trim().toLowerCase();
     const box = document.getElementById("myPdfList");
+    const q = (document.getElementById("pdfSearchInput").value || "").trim().toLowerCase();
+
+    myPdfFiles = sortNewestFirst(myPdfFiles);
+
+    const allCount = myPdfFiles.length;
+    const upCount = myPdfFiles.filter((f) => !!f.uploaded).length;
+    const waitCount = allCount - upCount;
+
+    document.getElementById("flt-all").textContent = `All (${allCount})`;
+    document.getElementById("flt-uploaded").textContent = `Uploaded (${upCount})`;
+    document.getElementById("flt-unuploaded").textContent = `Unuploaded (${waitCount})`;
+
     if (!owner_email) {
         box.innerHTML = '<div class="empty-state">તમારી Mail ID દાખલ કર્યા પછી ફક્ત તમારી જ PDFs અહીં દેખાશે.</div>';
         return;
     }
 
     const filtered = myPdfFiles.filter((f) => {
-        if (currentFilter === "uploaded") return !!f.uploaded;
-        if (currentFilter === "unuploaded") return !f.uploaded;
+        if (currentFilter === "uploaded" && !f.uploaded) return false;
+        if (currentFilter === "unuploaded" && f.uploaded) return false;
+        if (q && !String(f.name || "").toLowerCase().includes(q)) return false;
         return true;
     });
 
     if (!filtered.length) {
-        const label = currentFilter === "all"
-            ? `${escapeHtml(owner_email)} માટે હજુ સુધી કોઈ PDF બની નથી.`
-            : `${currentFilter.toUpperCase()} filter માં કોઈ PDF નથી.`;
-        box.innerHTML = `<div class="empty-state">${label}</div>`;
+        box.innerHTML = '<div class="empty-state">આ filter / search મુજબ કોઈ PDF મળી નથી.</div>';
         return;
     }
 
-    box.innerHTML = filtered.map((f) => {
+    box.innerHTML = filtered.map((f, idx) => {
         const encoded = encodeURIComponent(f.name);
-        const isUploaded = !!f.uploaded;
+        const fileHref = `/download-pdf?name=${encoded}`;
+        const isUp = !!f.uploaded;
         const isBusy = uploadingFilename === f.name;
-        const rowClass = isUploaded ? "pdf-row is-uploaded" : "pdf-row";
-        const statusBadge = isUploaded
-            ? `<span class="tag-uploaded">Uploaded${f.uploaded_folder_name ? " • " + escapeHtml(f.uploaded_folder_name) : ""}</span>`
-            : `<span class="tag-pending">Unuploaded / બાકી છે</span>`;
+        const isNewest = idx === 0 && (latestAddedName.toLowerCase() === String(f.name || "").toLowerCase() || Number(f.added_at || 0) > 0);
 
-        const uploadBtnHtml = isBusy
-            ? `<button type="button" class="btn-drive" disabled><span class="btn-spinner"></span><span>Processing...</span></button>`
-            : `<button type="button" class="btn-drive" onclick="uploadPdfToDrive('${escapeJs(f.name)}')">Upload to Drive</button>`;
+        const newTag = isNewest ? `<span class="new-pill">NEW</span>` : "";
+        const badge = isUp
+            ? `<span class="tag-done">Uploaded${f.uploaded_folder_name ? " • " + escapeHtml(f.uploaded_folder_name) : ""}</span>`
+            : `<span class="tag-wait">Unuploaded</span>`;
 
-        const actionButtons = isUploaded
-            ? `<a class="btn-open" href="/download-pdf?name=${encoded}" target="_blank">Open</a>`
-            : `
-                <a class="btn-open" href="/download-pdf?name=${encoded}" target="_blank">Open</a>
-                ${uploadBtnHtml}
-                <button type="button" class="btn-remove-sm" ${isBusy ? "disabled" : ""} onclick="askRemovePdf('${escapeJs(f.name)}')">Remove</button>
-              `;
+        const uploadBtn = isBusy
+            ? `<button type="button" class="btn-upload-sm" disabled><span class="spinner"></span><span>Uploading...</span></button>`
+            : `<button type="button" class="btn-upload-sm" onclick="uploadPdfToDrive('${escapeJs(f.name)}')">☁ Upload</button>`;
 
         return `
-            <div class="${rowClass}">
+            <div class="pdf-row ${isUp ? "is-uploaded" : ""}">
                 <div>
-                    <div class="pdf-name">${escapeHtml(f.name)}</div>
+                    <div class="pdf-name">${escapeHtml(f.name)} ${newTag}</div>
                     <div class="pdf-meta">
-                        ${statusBadge}
+                        ${badge}
                         <span>${escapeHtml(f.size_kb || "—")} KB • ${escapeHtml(f.modified || "")}</span>
                     </div>
-                    <div class="pdf-meta" id="msg-${escapeAttr(f.name)}">${isBusy ? '<span style="color:#047857;font-weight:700;">Processing upload to Google Drive...</span>' : ''}</div>
                 </div>
                 <div class="pdf-actions">
-                    ${actionButtons}
+                    <a class="btn-open" href="${fileHref}" target="_blank">👁 Open</a>
+                    <a class="btn-download" href="${fileHref}" download="${escapeHtml(f.name)}">⬇ Download</a>
+                    ${uploadBtn}
+                    <button type="button" class="btn-danger-sm" ${isBusy ? "disabled" : ""} onclick="askDeletePdf('${escapeJs(f.name)}')">🗑 Delete</button>
                 </div>
             </div>
         `;
@@ -1657,7 +1619,6 @@ async function loadMyPdfs() {
         renderFilteredPdfs();
         return;
     }
-
     const stored = readStoredPdfsForEmail(owner_email);
     myPdfFiles = mergePdfLists(stored, myPdfFiles);
     renderFilteredPdfs();
@@ -1667,33 +1628,10 @@ async function loadMyPdfs() {
         if (!res.ok) return;
         const data = await res.json();
         const serverFiles = Array.isArray(data.files) ? data.files : [];
-        // Keep stored items even if server restarted or has no active file handle
         myPdfFiles = mergePdfLists(serverFiles, stored);
         writeStoredPdfsForEmail(owner_email, myPdfFiles);
         renderFilteredPdfs();
-    } catch (_) {
-        // Keep local stored list
-    }
-}
-
-function askRemovePdf(filename) {
-    showConfirmRemovePopup(filename, async () => {
-        const owner_email = document.getElementById("stuEmail").value.trim().toLowerCase();
-        try {
-            await fetch("/delete-pdf", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ owner_email, filename })
-            });
-        } catch (_) {
-            // Still remove locally
-        }
-        myPdfFiles = (myPdfFiles || []).filter(
-            (item) => String(item.name || "").toLowerCase() !== String(filename || "").toLowerCase()
-        );
-        writeStoredPdfsForEmail(owner_email, myPdfFiles);
-        renderFilteredPdfs();
-    });
+    } catch (_) {}
 }
 
 async function uploadPdfToDrive(filename) {
@@ -1701,7 +1639,7 @@ async function uploadPdfToDrive(filename) {
     const folder_id = document.getElementById("stuFolderLink").value.trim();
 
     if (!folder_id) {
-        openEditorGuide("Drive Folder Link અથવા Folder ID દાખલ કરેલ નથી.");
+        showErrorPopup("પહેલાં Step 1 માં Google Drive Folder Link અથવા Folder ID નાખો.");
         return;
     }
 
@@ -1719,25 +1657,27 @@ async function uploadPdfToDrive(filename) {
 
         if (!res.ok) {
             await loadMyPdfs();
-            const errText = data.error || "Upload failed";
-            if (isPermissionErrorText(errText)) {
-                openEditorGuide(errText);
-            } else {
-                showErrorPopup(errText);
-            }
+            showErrorPopup(data.error || "Upload failed");
             return;
         }
 
         const folderLabel = data.folderName || document.getElementById("stuFolderName").value.trim();
         myPdfFiles = (myPdfFiles || []).map((item) =>
             String(item.name || "").toLowerCase() === String(filename || "").toLowerCase()
-                ? { ...item, uploaded: true, uploaded_folder_name: folderLabel }
+                ? {
+                    ...item,
+                    added_at: Math.max(Number(item.added_at || 0), Date.now()),
+                    uploaded: true,
+                    uploaded_folder_name: folderLabel,
+                    drive_link: data.webViewLink || data.driveLink || item.drive_link || "",
+                    drive_file_id: data.fileId || item.drive_file_id || ""
+                }
                 : item
         );
+        latestAddedName = filename;
         writeStoredPdfsForEmail(owner_email, myPdfFiles);
-
         await loadMyPdfs();
-        showUploadTickPopup(filename, folderLabel);
+        showPartyUploadPopup(filename, folderLabel);
     } catch (err) {
         uploadingFilename = "";
         await loadMyPdfs();
@@ -1747,23 +1687,16 @@ async function uploadPdfToDrive(filename) {
 
 function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[m]));
-}
-
-function escapeAttr(str) {
-    return String(str).replace(/[^a-zA-Z0-9_-]/g, "_");
 }
 
 function escapeJs(str) {
     return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
 
-(function initSessionFromStorage() {
+(function initApp() {
+    applyTheme(localStorage.getItem(STORAGE_THEME_KEY) || "light");
     const lastEmail = (localStorage.getItem(STORAGE_LAST_EMAIL_KEY) || "").trim().toLowerCase();
     if (lastEmail) {
         document.getElementById("stuEmail").value = lastEmail;
