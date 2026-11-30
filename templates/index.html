@@ -319,6 +319,19 @@
             border-radius: 9px;
         }
 
+        .tag-in-drive {
+            background: #059669;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+        }
+
         .spinner {
             width: 13px;
             height: 13px;
@@ -575,7 +588,7 @@
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(9, 13, 22, 0.65);
+            background: rgba(9, 13, 22, 0.72);
             backdrop-filter: blur(6px);
             display: none;
             align-items: center;
@@ -594,26 +607,42 @@
             border-radius: 26px;
             padding: 28px 24px;
             text-align: center;
-            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.48);
             animation: partyPop 0.32s cubic-bezier(0.18, 1.25, 0.38, 1);
         }
 
         .modal-box.party-mode {
-            border-color: #34d399;
-            background: linear-gradient(160deg, var(--surface-solid) 0%, rgba(16, 185, 129, 0.14) 100%);
+            border: 2.5px solid #f59e0b;
+            background: linear-gradient(155deg, #ffffff 0%, #f5f3ff 52%, #ecfdf5 100%);
+            box-shadow: 0 30px 80px rgba(67, 56, 202, 0.38), 0 0 0 6px rgba(245, 158, 11, 0.18);
+        }
+
+        [data-theme="dark"] .modal-box.party-mode {
+            border: 2.5px solid #fbbf24;
+            background: linear-gradient(155deg, #1e1b4b 0%, #111827 52%, #064e3b 100%);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.78), 0 0 0 6px rgba(251, 191, 36, 0.18);
+        }
+
+        .modal-box.party-mode .modal-title {
+            color: #047857;
+        }
+
+        [data-theme="dark"] .modal-box.party-mode .modal-title {
+            color: #34d399;
         }
 
         .party-badge {
             display: inline-block;
-            padding: 4px 12px;
+            padding: 5px 13px;
             border-radius: 999px;
-            background: linear-gradient(90deg, #f59e0b, #ec4899, #8b5cf6);
+            background: linear-gradient(90deg, #d97706, #db2777, #7c3aed);
             color: #ffffff;
             font-size: 11px;
             font-weight: 900;
             letter-spacing: 0.08em;
             text-transform: uppercase;
             margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
         }
 
         .party-burst {
@@ -626,7 +655,7 @@
             font-size: 38px;
             display: grid;
             place-items: center;
-            box-shadow: 0 0 0 10px rgba(16, 185, 129, 0.18), 0 14px 30px rgba(5, 150, 105, 0.45);
+            box-shadow: 0 0 0 10px rgba(16, 185, 129, 0.20), 0 14px 30px rgba(5, 150, 105, 0.45);
             animation: bounceParty 0.75s ease infinite alternate;
         }
 
@@ -668,7 +697,7 @@
         <div>
             <span class="kicker">⚡ Zero-Hardwork Practical &amp; Drive Studio</span>
             <h1 class="hero-title">Rushabh's Python AI Tool</h1>
-            <p class="hero-sub">Newest Practical Always on Top • Auto +1 &amp; Delete-Restore Number • Party Upload + MP3</p>
+            <p class="hero-sub">Newest Practical Always on Top • Sequential Last+1 Number • Party Upload + MP3</p>
         </div>
         <div class="hero-actions">
             <div class="status-chip" id="sessionChip">Private Vault: Mail ID દાખલ કરો</div>
@@ -719,7 +748,7 @@
                 <div class="step-badge">2</div>
                 <h2>Fast Paste ➔ White-BG PDF &amp; Instant Drive Upload</h2>
             </div>
-            <label class="toggle-pill" title="PDF બને કે Delete થાય ત્યારે આગળનો બાકી નંબર આપોઆપ આવી જશે">
+            <label class="toggle-pill" title="છેલ્લા Practical Number પછીનો નંબર આપોઆપ આવશે">
                 <input type="checkbox" id="chkAutoIncrement" checked onchange="syncSmartPracticalNumber(true)">
                 <span>Smart Auto +1 Number</span>
             </label>
@@ -818,6 +847,7 @@
 const STORAGE_LAST_EMAIL_KEY = "rushabh_ai_tool_last_email";
 const STORAGE_PROFILES_KEY = "rushabh_ai_tool_profiles";
 const STORAGE_PDFS_PREFIX = "rushabh_ai_tool_pdfs_";
+const STORAGE_LAST_NUM_PREFIX = "rushabh_ai_tool_last_num_";
 const STORAGE_THEME_KEY = "rushabh_ai_tool_theme";
 
 let selectedPayloadDataUrl = null;
@@ -874,7 +904,7 @@ function sortNewestFirst(list) {
     });
 }
 
-/* Smart Number Calculation: Smallest Missing Positive Integer */
+/* Sequential Number Calculation: Last Practical Number + 1 */
 function extractPracticalIntFromFilename(name) {
     const m = String(name || "").match(/practical\s*-\s*(\d+)\.pdf$/i);
     if (!m) return null;
@@ -882,41 +912,53 @@ function extractPracticalIntFromFilename(name) {
     return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-function computeNextMissingPracticalNumber(list) {
-    const used = new Set();
+function getLastStoredNumber(email) {
+    const clean = String(email || "").trim().toLowerCase();
+    if (!clean) return 0;
+    try {
+        const v = parseInt(localStorage.getItem(`${STORAGE_LAST_NUM_PREFIX}${clean}`) || "0", 10);
+        return Number.isFinite(v) && v > 0 ? v : 0;
+    } catch (_) {
+        return 0;
+    }
+}
+
+function saveLastStoredNumber(email, num) {
+    const clean = String(email || "").trim().toLowerCase();
+    const n = parseInt(String(num || "").trim(), 10);
+    if (!clean || !Number.isFinite(n) || n <= 0) return;
+    try {
+        const prev = getLastStoredNumber(clean);
+        localStorage.setItem(`${STORAGE_LAST_NUM_PREFIX}${clean}`, String(Math.max(prev, n)));
+    } catch (_) {}
+}
+
+function computeNextSequentialPracticalNumber(list, email) {
+    let maxNum = getLastStoredNumber(email);
     (list || []).forEach((item) => {
         const n = extractPracticalIntFromFilename(item && item.name);
-        if (n !== null) used.add(n);
+        if (n !== null && n > maxNum) {
+            maxNum = n;
+        }
     });
-    let candidate = 1;
-    while (used.has(candidate)) {
-        candidate += 1;
-    }
-    return candidate;
+    return maxNum > 0 ? maxNum + 1 : 1;
 }
 
 function syncSmartPracticalNumber(forceSet = false) {
     const chk = document.getElementById("chkAutoIncrement");
     const inp = document.getElementById("pracNum");
     const hint = document.getElementById("missingNumberHint");
-    const nextNum = computeNextMissingPracticalNumber(myPdfFiles);
+    const email = document.getElementById("stuEmail").value.trim().toLowerCase();
+    const nextNum = computeNextSequentialPracticalNumber(myPdfFiles, email);
 
     if (chk && chk.checked && (forceSet || !userManuallyEditedNumber || !inp.value.trim())) {
         inp.value = String(nextNum);
         userManuallyEditedNumber = false;
     }
 
-    const usedNums = (myPdfFiles || [])
-        .map((f) => extractPracticalIntFromFilename(f.name))
-        .filter((n) => n !== null);
-    const maxNum = usedNums.length ? Math.max(...usedNums) : 0;
-
-    if (maxNum > 0 && nextNum <= maxNum) {
+    if (hint) {
         hint.style.display = "block";
-        hint.textContent = `💡 બાકી રહેલો નંબર #${nextNum} Auto પસંદ થયો છે (તમે Edit પણ કરી શકો છો).`;
-    } else {
-        hint.style.display = "none";
-        hint.textContent = "";
+        hint.textContent = `⚡ Last Practical પછીનો નંબર #${nextNum} Auto પસંદ થયો છે (તમે Edit પણ કરી શકો છો).`;
     }
     refreshPreviewBar();
 }
@@ -1004,18 +1046,17 @@ function showPartyUploadPopup(pdfName, folderLabel) {
     }, 4200);
 }
 
-/* Delete Confirmation + Auto-Restore Deleted Number */
+/* Delete Confirmation + Sync Next Number */
 function askDeletePdf(filename) {
     const target = (myPdfFiles || []).find(
         (f) => String(f.name || "").toLowerCase() === String(filename || "").toLowerCase()
     );
     const hasDrive = !!(target && (target.uploaded || target.drive_file_id));
-    const deletedNum = extractPracticalIntFromFilename(filename);
 
     clearTimeout(autoPopupTimer);
     modalBox.classList.remove("party-mode");
     pendingConfirmAction = async () => {
-        await executeDeleteEverywhere(filename, target, deletedNum);
+        await executeDeleteEverywhere(filename, target);
     };
 
     document.getElementById("modalVisual").innerHTML = `<div class="warn-burst">🗑️</div>`;
@@ -1023,9 +1064,8 @@ function askDeletePdf(filename) {
     document.getElementById("modalText").innerHTML =
         `શું તમે ખરેખર <b>${escapeHtml(filename)}</b> delete કરવા માંગો છો?<br>` +
         (hasDrive
-            ? `<span style="color:var(--danger);font-weight:700;">આ ફાઈલ List તેમજ Google Drive બંનેમાંથી Delete થઈ જશે</span>`
-            : `<span>આ ફાઈલ List માંથી Delete થઈ જશે</span>`) +
-        (deletedNum ? `<br><span style="color:var(--gold);font-weight:700;">અને Practical Number <b>${deletedNum}</b> ફરી Auto માં આવી જશે!</span>` : ".");
+            ? `<span style="color:var(--danger);font-weight:700;">આ ફાઈલ List તેમજ Google Drive બંનેમાંથી Delete થઈ જશે.</span>`
+            : `<span>આ ફાઈલ List માંથી Delete થઈ જશે.</span>`);
 
     document.getElementById("modalActions").innerHTML =
         `<button type="button" class="btn-soft" onclick="closeModal()">Cancel</button>` +
@@ -1039,7 +1079,7 @@ function askDeletePdf(filename) {
     appModal.classList.add("open");
 }
 
-async function executeDeleteEverywhere(filename, itemObj, deletedNum) {
+async function executeDeleteEverywhere(filename, itemObj) {
     const owner_email = document.getElementById("stuEmail").value.trim().toLowerCase();
     const folder_id = document.getElementById("stuFolderLink").value.trim();
 
@@ -1067,13 +1107,10 @@ async function executeDeleteEverywhere(filename, itemObj, deletedNum) {
     renderFilteredPdfs();
 
     userManuallyEditedNumber = false;
-    if (deletedNum) {
-        document.getElementById("pracNum").value = String(deletedNum);
-    }
     syncSmartPracticalNumber(true);
 
     document.getElementById("convertStatus").innerHTML =
-        `<div class="msg-ok">${escapeHtml(filename)} delete થઈ ગઈ${deletedNum ? ` અને Practical Number <b>${deletedNum}</b> ફરી તૈયાર છે!` : "."}</div>`;
+        `<div class="msg-ok">${escapeHtml(filename)} delete થઈ ગઈ.</div>`;
 }
 
 function showDuplicatePopup(label) {
@@ -1198,7 +1235,7 @@ function onEmailInput() {
         if (map[em]) applyProfileFields(map[em]);
         myPdfFiles = readStoredPdfsForEmail(em);
         renderFilteredPdfs();
-        syncSmartPracticalNumber(false);
+        syncSmartPracticalNumber(true);
     }
     clearTimeout(emailTimer);
     emailTimer = setTimeout(() => {
@@ -1229,7 +1266,7 @@ async function loadStudentSession(showFeedback) {
     if (map[email]) applyProfileFields(map[email]);
     myPdfFiles = readStoredPdfsForEmail(email);
     renderFilteredPdfs();
-    syncSmartPracticalNumber(false);
+    syncSmartPracticalNumber(true);
 
     try {
         const res = await fetch("/student-session", {
@@ -1246,7 +1283,7 @@ async function loadStudentSession(showFeedback) {
     } catch (_) {}
 
     await loadMyPdfs();
-    syncSmartPracticalNumber(false);
+    syncSmartPracticalNumber(true);
 }
 
 async function saveStudentSetup() {
@@ -1505,6 +1542,9 @@ async function convertToPdf(autoUploadAfter) {
         sizeKb = Math.max(12, Math.round((localDataUrl.length * 0.75) / 1024));
     }
 
+    const usedNum = extractPracticalIntFromFilename(finalName) || parseInt(practical_num, 10);
+    if (usedNum) saveLastStoredNumber(owner_email, usedNum);
+
     const nowTs = Date.now();
     latestAddedName = finalName;
 
@@ -1534,7 +1574,7 @@ async function convertToPdf(autoUploadAfter) {
     }
 }
 
-/* Vault Render: Newest on Top • Open • Download • Upload • Delete */
+/* Vault Render: Newest on Top • Open • Download • Uploaded Badge / Upload • Delete */
 function setPdfFilter(mode) {
     currentFilter = mode;
     ["all", "uploaded", "unuploaded"].forEach((k) => {
@@ -1588,9 +1628,11 @@ function renderFilteredPdfs() {
             ? `<span class="tag-done">Uploaded${f.uploaded_folder_name ? " • " + escapeHtml(f.uploaded_folder_name) : ""}</span>`
             : `<span class="tag-wait">Unuploaded</span>`;
 
-        const uploadBtn = isBusy
-            ? `<button type="button" class="btn-upload-sm" disabled><span class="spinner"></span><span>Uploading...</span></button>`
-            : `<button type="button" class="btn-upload-sm" onclick="uploadPdfToDrive('${escapeJs(f.name)}')">☁ Upload</button>`;
+        const uploadAction = isUp
+            ? `<span class="tag-in-drive">✓ Uploaded</span>`
+            : (isBusy
+                ? `<button type="button" class="btn-upload-sm" disabled><span class="spinner"></span><span>Uploading...</span></button>`
+                : `<button type="button" class="btn-upload-sm" onclick="uploadPdfToDrive('${escapeJs(f.name)}')">☁ Upload</button>`);
 
         return `
             <div class="pdf-row ${isUp ? "is-uploaded" : ""}">
@@ -1604,7 +1646,7 @@ function renderFilteredPdfs() {
                 <div class="pdf-actions">
                     <a class="btn-open" href="${fileHref}" target="_blank">👁 Open</a>
                     <a class="btn-download" href="${fileHref}" download="${escapeHtml(f.name)}">⬇ Download</a>
-                    ${uploadBtn}
+                    ${uploadAction}
                     <button type="button" class="btn-danger-sm" ${isBusy ? "disabled" : ""} onclick="askDeletePdf('${escapeJs(f.name)}')">🗑 Delete</button>
                 </div>
             </div>
@@ -1629,6 +1671,10 @@ async function loadMyPdfs() {
         const data = await res.json();
         const serverFiles = Array.isArray(data.files) ? data.files : [];
         myPdfFiles = mergePdfLists(serverFiles, stored);
+        myPdfFiles.forEach((item) => {
+            const n = extractPracticalIntFromFilename(item && item.name);
+            if (n) saveLastStoredNumber(owner_email, n);
+        });
         writeStoredPdfsForEmail(owner_email, myPdfFiles);
         renderFilteredPdfs();
     } catch (_) {}
